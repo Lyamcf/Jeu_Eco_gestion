@@ -7,7 +7,7 @@ import customtkinter as ctk
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install bibliotheque/darkdetect-0.8.0-py3-none-any.whl
-pip3 install bibliotheque/packaging-23.2-py3-none-any.whl
+pip3 install bibliotheque/packaging-25.0-py3-none-any.whl
 pip3 install bibliotheque/customtkinter-5.2.2-py3-none-any.whl
 pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 """
@@ -172,8 +172,8 @@ mascotte = ctk.CTkImage(light_image=Image.open("asset/mascotte.png"),
                                   dark_image=Image.open("asset/mascotte.png"),
                                   size=(130, 200))
 
-terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/terre.png"),
-                                  dark_image=Image.open("asset/fleur/terre.png"),
+terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/Terre.png"),
+                                  dark_image=Image.open("asset/fleur/Terre.png"),
                                   size=(80, 80))
 
 ### Création des Canvas ### 
@@ -644,7 +644,7 @@ def jouer(nb_tours):
     mon_jardin = Jardin(3)
 
     # Création de plantes
-    p1 = Plante(0, "Tomate")
+    p1 = Plante(0, "tomate")
 
     # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
