@@ -1,0 +1,6 @@
+[ajouter_plante],"Ajouter une plante",(pos, plante);
+[supprimer],"Supprimer une plante",(pos);
+[arroser],"Arroser une plante",(pos);
+[recolter],"Récolter une plante",(pos);
+[desherber],"Désherber",(pos);
+[soin],"Soigner une plante",(pos);

@@ -1,0 +1,42 @@
+Les Différent élement exterieur qui peuvent arrivé dans les journal d'actualité 
+p 0
+e 1
+s 2
+t 3
+e 4
+l 5 
+
+
+model 
+[numéro],"phrase";
+[0],"Les récentes élections législative créer beaucoup de mouvement dans la foule";
+[0],"Mise en place de nouvelles barrières douanières à l'importation.";
+[0],"Subventions de l'État pour les initiatives de transition énergétique.";
+[0],"Des tension politique avec le pays voisin les chaine d'approvisionnement sont ralenti";
+[1],"Hausse significative du taux d'inflation.";
+[1],"hausse du taux de chômage";
+[1],"Baisse du taux de chômage stimulant la consommation.";
+[5],"Renforcement des normes d'hygiène et de sécurité sanitaire (HACCP, etc.).";
+[5],"Modifications des normes d'étiquetage des produits alimentaires.";
+[5],"Évolutions du droit du travail concernant les contrats précaires.";
+[0,4]"Durcissement des réglementations sur l'empreinte carbone et les émissions de CO2.";
+[2],"Apres la diffusion d'un documentaire, la population réclame du Bio";
+[0],"Le gouvernement vote une subvention exceptionnelle pour les espaces verts urbains.";
+[0],"Tensions diplomatiques bloquant l'importation de semences exotiques.";
+[1],"L'inflation fait exploser le coût des matières premières (engrais, outils).";
+[1],"La baisse du pouvoir d'achat réduit la fréquentation des visiteurs payants.";
+[1],"Le coût de l'eau potable a augmenté de 15% ce trimestre.";
+[2],"La tendance du 'Do It Yourself' pousse les gens à créer leur propre potager.";
+[2],"Les riverains se plaignent du bruit des tondeuses le matin.";
+[2],"Un reportage télévisé met à la mode les jardins japonais zen.";
+[3],"Invention d'un robot autonome capable d'éliminer les mauvaises herbes sans produits.";
+[3],"Une nouvelle application permet aux clients d'identifier les plantes avec leur téléphone.";
+[3],"Panne généralisée du système d'arrosage automatisé suite à une cyberattaque.";
+[4],"Une canicule précoce et intense grille les jeunes pousses.";
+[4],"Invasion soudaine de parasites résistants aux traitements habituels.";
+[4],"Des pluies torrentielles ont inondé les allées principales du jardin.";
+[5],"Nouvelle loi interdisant totalement l'usage de pesticides de synthèse.";
+[5],"Décret imposant la protection stricte d'une espèce d'oiseau nichant sur le terrain.";
+[5],"Obligation légale de déclarer la provenance de chaque fleur vendue.";
+[0,4],"L'État impose des quotas stricts sur la consommation d'eau pour les entreprises.";
+[1,4],"Les assurances augmentent leurs tarifs suite aux catastrophes climatiques répétées.";

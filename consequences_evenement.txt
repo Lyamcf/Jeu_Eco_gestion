@@ -1,0 +1,15 @@
+[0],"bonne gestion en politique"
+[0],"fause gestion en politique"
+[1],"bonne gestion en economie"
+[1],"fause gestion en economie"
+[2],"bonne gestion en social"
+[2],"fause gestion en social"
+[3],"bonne gestion en technologie"
+[3],"fause gestion en technologie"
+[4],"bonne gestion en écologie"
+[4],"fause gestion en écologie"
+[5],"bonne gestion en légal"
+[5],"fause gestion en légal"
+
+
+
