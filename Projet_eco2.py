@@ -172,6 +172,10 @@ mascotte = ctk.CTkImage(light_image=Image.open("asset/mascotte.png"),
                                   dark_image=Image.open("asset/mascotte.png"),
                                   size=(130, 200))
 
+terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/terre.png"),
+                                  dark_image=Image.open("asset/fleur/terre.png"),
+                                  size=(80, 80))
+
 ### Création des Canvas ### 
 jeu = ctk.CTkCanvas(Mafenetre, width=700, height=700 ,bg="#8DD618")
 jeu.pack()
@@ -258,13 +262,13 @@ def affichage_journal_de_bord():
     Journal.mainloop()
 
 def affichage_création_jardin(): 
-    global jeu 
+    global jeu,terre_image
     x_place= 200
     
     for i in range (3):
         y_place= 200
         for e in range (3):
-            terre = ctk.CTkLabel(jeu,text = "", bg_color = 'brown', height=80,width=80)
+            terre = ctk.CTkLabel(jeu,text = "", image = terre_image , height=80,width=80)
             terre.place(x= x_place,y=y_place)
             y_place+=100
         x_place+=100
@@ -284,7 +288,7 @@ def afficher_jardin ():
                 image_plante = ctk.CTkImage(light_image=Image.open(chemin),
                                     dark_image=Image.open(chemin),
                                     size=(80, 80))
-                plante = ctk.CTkLabel(jeu,text = "", bg_color = 'brown', height=80,width=80, image = image_plante )
+                plante = ctk.CTkLabel(jeu,text = "", image = image_plante , height=80,width=80)
                 plante.place(x=200+(100*colonne),y=200+(100*ligne))
             colonne+=1
         
