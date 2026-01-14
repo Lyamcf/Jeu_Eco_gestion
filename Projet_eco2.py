@@ -311,7 +311,7 @@ def init_jauge():
 
 def selectionner_case(numero):
     """Cette fonction est appelée quand on clique sur un bouton de choix"""
-    global case_clique, boutons_selection
+    global case_clique, boutons_selection,label_selection
     case_clique = numero
    
     
