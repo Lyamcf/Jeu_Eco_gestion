@@ -21,6 +21,10 @@ pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylin
 journal = []
 ETIQUETTES_PESTEL = ['Politique', 'Économique', 'Social', 'Technologique', 'Environnement', 'Légal']
 case_clique=-1
+nb_tours = 0
+nb_tours_actuel = 0 
+nb_action_actuel = 0
+nb_action = 0
 
 # ======================
 # JARDIN & PLANTES
@@ -668,9 +672,50 @@ def appliquer_consequence(action, PESTEL, jardin):
 # BOUCLE DE JEU
 # ======================
 
-def jouer(nb_tours):
-    global mon_jardin,journal
+def fin_de_tour():
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action
+    print("Actions du joueur...")
+    actions= charger_actions("actions.txt")
+    ### actualisé les jauges pestel 
+    print(
+    f"Jauges PESTEL : "
+    f"P={PESTEL[0]} E={PESTEL[1]} S={PESTEL[2]} "
+    f"T={PESTEL[3]} En={PESTEL[4]} L={PESTEL[5]}"
+    )
+
+    #### EVENEMENT
+
+    #### Prochain tour #### 
+    nb_tours_actuel +1
+    if nb_tours == nb_tours_actuel :
+        ###fin 
+        print("\n=== FIN DU JEU ===")
+
+
+
+
+def faire_actions_joueur() :
+    global nb_action_actuel
+    print('A vous de jouer')
    
+    ### action 
+    ### Boutton fin de tour 
+def tour(): 
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,evenements
+    print(f"\n=== TOUR {nb_tours_actuel} ===")
+   
+    categories = organiser_evenements_par_categorie(evenements)
+    journal = choix_evenement_exterieur(categories, 3)
+    nb_action_actuel = nb_action
+    # mettre un message comme quoi le journal de bord a ete mis a jour 
+
+    afficher_jardin()
+    faire_actions_joueur()
+
+def jouer(tours):
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,evenements
+    nb_tours_actuel = 0 
+    nb_tours = tours
     PESTEL = init_jauge()
 
     # Création du jardin
@@ -682,30 +727,19 @@ def jouer(nb_tours):
     # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
 
-
     evenements = charger_evenements("journal_bord.txt")
-    categories = organiser_evenements_par_categorie(evenements)
+    tour()
 
-    for tour in range(1, nb_tours + 1):
-        print(f"\n=== TOUR {tour} ===")
+ 
+        
+        
 
-        journal = choix_evenement_exterieur(categories, 3)
-        # mettre un message comme quoi le journal de bord a ete mis a jour 
-
-        afficher_jardin()
-
-        print("Actions du joueur...")
-        actions= charger_actions("actions.txt")
-        afficher_menu_actions(actions)
+       
 
 
-        print(
-            f"Jauges PESTEL : "
-            f"P={PESTEL[0]} E={PESTEL[1]} S={PESTEL[2]} "
-            f"T={PESTEL[3]} En={PESTEL[4]} L={PESTEL[5]}"
-        )
 
-    print("\n=== FIN DU JEU ===")
+
+    
 
 
 # ======================
