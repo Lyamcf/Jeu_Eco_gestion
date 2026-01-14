@@ -20,6 +20,7 @@ pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylin
 
 journal = []
 ETIQUETTES_PESTEL = ['Politique', 'Économique', 'Social', 'Technologique', 'Environnement', 'Légal']
+case_clique=-1
 
 # ======================
 # JARDIN & PLANTES
@@ -300,10 +301,42 @@ def init_jauge():
     # P, E, S, T, E, L
     return [50, 50, 50, 50, 50, 50]
 
+# ======================
+# choix d'une case 
+# ======================
 
+def selectionner_case(numero):
+    """Cette fonction est appelée quand on clique sur un bouton de choix"""
+    global case_clique, boutons_selection
+    case_clique = numero
+   
+    
+    for b in boutons_selection:
+        b.destroy()
+    label_selection.destroy()
+    return case_clique
 
+def choix_case():
+    global jeu, boutons_selection, label_selection
+    
+    label_selection = ctk.CTkLabel(jeu, text='SELECTIONNER UNE CASE', fg_color='red', 
+                                   width=200, height=20, text_color="white")
+    label_selection.place(x=230, y=115)
 
+    boutons_selection = []
+    
 
+    for i in range(1, 10):
+     
+        posX = 200 + ((i-1) % 3) * 100
+        posY = 200 + ((i-1) // 3) * 100
+        
+      
+        btn = ctk.CTkButton(jeu, text="", 
+                             command=lambda n=i: selectionner_case(n), 
+                             width=80, height=80, fg_color="brown")
+        btn.place(x=posX, y=posY)
+        boutons_selection.append(btn)
 # ======================
 # EVENEMENTS
 # ======================
@@ -684,4 +717,5 @@ if __name__ == "__main__":
 
 
 affichage()
+choix_case()
 Mafenetre.mainloop()
