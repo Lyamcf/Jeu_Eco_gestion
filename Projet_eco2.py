@@ -431,6 +431,10 @@ def choisir_action(actions):
 def charger_consequences_evenements_pestel(fichier):
     """
     Charge les événements PESTEL depuis un fichier.
+    Format attendu :
+    [index],"+","texte";
+    [index],"-","texte";
+
     Retour :
     {
         0: {"positif": "...", "negatif": "..."},
@@ -440,81 +444,38 @@ def charger_consequences_evenements_pestel(fichier):
     consequences = {}
 
     with open(fichier, "r", encoding="utf-8") as f:
-        lignes = [l.strip() for l in f.readlines() if l.strip()]
+        for ligne in f:
+            ligne = ligne.strip()
 
-    for i in range(0, len(lignes), 2):
-        idx_pos = int(lignes[i].split("[")[1].split("]")[0])
-        texte_pos = lignes[i].split('"')[1]
+            # ignorer lignes vides ou non conformes (ex: "model")
+            if not ligne.startswith("["):
+                continue
 
-        idx_neg = int(lignes[i+1].split("[")[1].split("]")[0])
-        texte_neg = lignes[i+1].split('"')[1]
+            try:
+                # extraction de l'index
+                idx = int(ligne.split("[")[1].split("]")[0])
 
-        consequences[idx_pos] = {
-            "positif": texte_pos,
-            "negatif": texte_neg
-        }
+                # extraction du signe et du texte
+                parties = ligne.split('"')
+                signe = parties[1]
+                texte = parties[3]
+
+                if idx not in consequences:
+                    consequences[idx] = {"positif": None, "negatif": None}
+
+                if signe == "+":
+                    consequences[idx]["positif"] = texte
+                elif signe == "-":
+                    consequences[idx]["negatif"] = texte
+
+            except (IndexError, ValueError):
+                # ligne mal formée → on l’ignore proprement
+                continue
 
     return consequences
 
+
 EVENEMENTS_PESTEL = charger_consequences_evenements_pestel("consequences_evenement.txt")   
-
-def evenement(PESTEL):
-    global journal, mon_jardin, nb_action
-
-    for idx, valeur in enumerate(PESTEL):
-
-        # ----- ÉVÉNEMENT NÉGATIF -----
-        if valeur < seuil_bas:
-            texte = EVENEMENTS_PESTEL[idx]["negatif"]
-            journal.append((idx, texte))
-
-            if idx in (0, 5):  # Politique / Légal
-                nb_action = max(1, nb_action - 1)
-
-            elif idx in (1, 4):  # Économie / Environnement
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante:
-                            plante.qualité = max(0, plante.qualité - 1)
-
-            elif idx == 2:  # Social
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante:
-                            plante.niveau = max(0, plante.niveau - 1)
-
-            elif idx == 3:  # Technologie
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante:
-                            plante.infecté = True
-
-        # ----- ÉVÉNEMENT POSITIF -----
-        elif valeur > seuil_haut:
-            texte = EVENEMENTS_PESTEL[idx]["positif"]
-            journal.append((idx, texte))
-
-            if idx in (0, 5):  # Politique / Légal
-                nb_action += 1
-
-            elif idx in (1, 2):  # Économie / Social
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante:
-                            plante.qualité = min(3, plante.qualité + 1)
-
-            elif idx == 3:  # Technologie
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante:
-                            plante.infecté = False
-
-            elif idx == 4:  # Environnement
-                for ligne in mon_jardin.jardin:
-                    for plante in ligne:
-                        if plante and plante.niveau < 3:
-                            plante.niveau += 1
-
 
 #______________________________________________________________
 
@@ -653,8 +614,6 @@ def tour():
     afficher_jardin()
     faire_actions_joueur()
 
-    # consequences pestel
-    evenement(PESTEL)
 
 def jouer(tours):
     global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL
@@ -690,7 +649,7 @@ def jouer(tours):
 # ======================
 
 if __name__ == "__main__":
-    jouer(1)
+    jouer(5)
 
 
 affichage()
