@@ -20,6 +20,7 @@ pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylin
 
 journal = []
 Action_joueur = []
+conséquences_pestel = []
 ETIQUETTES_PESTEL = ['Politique', 'Économique', 'Social', 'Technologique', 'Environnement', 'Légal']
 PESTEL = []
 case_clique=-1
@@ -28,6 +29,8 @@ nb_tours_actuel = 0
 nb_action_actuel = 0
 nb_action = 3
 nombre_actuialité = 43
+seuil_bas = 20
+seuil_haut = 80
 
 
 
@@ -353,7 +356,7 @@ def choix_case():
         btn.place(x=posX, y=posY)
         boutons_selection.append(btn)
 
-    
+
 # ======================
 # EVENEMENTS
 # ======================
@@ -425,6 +428,94 @@ def choisir_action(actions):
     et la realise lk'action stocker dfans le fichier action 
     """
 
+def charger_consequences_evenements_pestel(fichier):
+    """
+    Charge les événements PESTEL depuis un fichier.
+    Retour :
+    {
+        0: {"positif": "...", "negatif": "..."},
+        ...
+    }
+    """
+    consequences = {}
+
+    with open(fichier, "r", encoding="utf-8") as f:
+        lignes = [l.strip() for l in f.readlines() if l.strip()]
+
+    for i in range(0, len(lignes), 2):
+        idx_pos = int(lignes[i].split("[")[1].split("]")[0])
+        texte_pos = lignes[i].split('"')[1]
+
+        idx_neg = int(lignes[i+1].split("[")[1].split("]")[0])
+        texte_neg = lignes[i+1].split('"')[1]
+
+        consequences[idx_pos] = {
+            "positif": texte_pos,
+            "negatif": texte_neg
+        }
+
+    return consequences
+
+EVENEMENTS_PESTEL = charger_consequences_evenements_pestel("consequences_evenement.txt")   
+
+def evenement(PESTEL):
+    global journal, mon_jardin, nb_action
+
+    for idx, valeur in enumerate(PESTEL):
+
+        # ----- ÉVÉNEMENT NÉGATIF -----
+        if valeur < seuil_bas:
+            texte = EVENEMENTS_PESTEL[idx]["negatif"]
+            journal.append((idx, texte))
+
+            if idx in (0, 5):  # Politique / Légal
+                nb_action = max(1, nb_action - 1)
+
+            elif idx in (1, 4):  # Économie / Environnement
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante:
+                            plante.qualité = max(0, plante.qualité - 1)
+
+            elif idx == 2:  # Social
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante:
+                            plante.niveau = max(0, plante.niveau - 1)
+
+            elif idx == 3:  # Technologie
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante:
+                            plante.infecté = True
+
+        # ----- ÉVÉNEMENT POSITIF -----
+        elif valeur > seuil_haut:
+            texte = EVENEMENTS_PESTEL[idx]["positif"]
+            journal.append((idx, texte))
+
+            if idx in (0, 5):  # Politique / Légal
+                nb_action += 1
+
+            elif idx in (1, 2):  # Économie / Social
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante:
+                            plante.qualité = min(3, plante.qualité + 1)
+
+            elif idx == 3:  # Technologie
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante:
+                            plante.infecté = False
+
+            elif idx == 4:  # Environnement
+                for ligne in mon_jardin.jardin:
+                    for plante in ligne:
+                        if plante and plante.niveau < 3:
+                            plante.niveau += 1
+
+
 #______________________________________________________________
 
 def traiter_actualités(PESTEL, actions_joueur, actualités):
@@ -488,18 +579,23 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
     return traiter_actualités(PESTEL, actions_joueur, actualités)
     
 
-def evenement(PESTEL):
-    """Gère les événements en fonction des jauges PESTEL.
-    Si une jauge est trop basse, un événement négatif se produit.
-    Si une jauge est trop haute, un événement positif se produit.
-    """
+def consequence_evenement(PESTEL):
+    global journal
+
     for i, valeur in enumerate(PESTEL):
-        if valeur < 20:
-            print(f"Événement négatif lié à la jauge {ETIQUETTES_PESTEL[i]}")
-            # Appliquer les conséquences négatives ici
-        elif valeur > 80:
-            print(f"Événement positif lié à la jauge {ETIQUETTES_PESTEL[i]}")
-            # Appliquer les conséquences positives ici
+
+        # ÉVÉNEMENT NÉGATIF
+        if valeur <= seuil_bas:
+            texte = EVENEMENTS_PESTEL[i]["negatif"]
+            print(texte)
+            journal.append((i, texte))
+
+        # ÉVÉNEMENT POSITIF
+        elif valeur >= seuil_haut:
+            texte = EVENEMENTS_PESTEL[i]["positif"]
+            print(texte)
+            journal.append((i, texte))
+
 
 # ======================
 # BOUCLE DE JEU
@@ -510,6 +606,7 @@ def fin_de_tour():
     print("Actions du joueur...")
     print(Action_joueur)
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
+    consequence_evenement(PESTEL)
     ### actualisé les jauges pestel 
     print(
     f"Jauges PESTEL : "
@@ -555,6 +652,9 @@ def tour():
 
     afficher_jardin()
     faire_actions_joueur()
+
+    # consequences pestel
+    evenement(PESTEL)
 
 def jouer(tours):
     global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL

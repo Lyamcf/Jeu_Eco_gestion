@@ -1,15 +1,19 @@
-[0],"bonne gestion en politique"
-[0],"fause gestion en politique"
-[1],"bonne gestion en economie"
-[1],"fause gestion en economie"
-[2],"bonne gestion en social"
-[2],"fause gestion en social"
-[3],"bonne gestion en technologie"
-[3],"fause gestion en technologie"
-[4],"bonne gestion en écologie"
-[4],"fause gestion en écologie"
-[5],"bonne gestion en légal"
-[5],"fause gestion en légal"
+[0],"Gestion politique efficace : des décisions favorables soutiennent votre activité"
+[0],"Mauvaise gestion politique : des décisions pénalisent le développement du jardin"
 
+[1],"Gestion économique maîtrisée : les ressources sont utilisées de manière optimale"
+[1],"Mauvaise gestion économique : les coûts augmentent et freinent vos actions"
+
+[2],"Gestion sociale positive : l’intérêt pour le jardinage renforce vos pratiques"
+[2],"Gestion sociale défaillante : le manque d’engagement impacte le soin des plantes"
+
+[3],"Gestion technologique performante : les outils améliorent la protection des cultures"
+[3],"Gestion technologique insuffisante : les plantes sont vulnérables aux nuisibles"
+
+[4],"Gestion écologique responsable : l’environnement favorise la croissance des plantes"
+[4],"Gestion écologique négligée : les conditions naturelles se dégradent"
+
+[5],"Gestion légale rigoureuse : le respect des normes valorise vos cultures"
+[5],"Gestion légale défaillante : des contraintes réglementaires compliquent la gestion"
 
 
