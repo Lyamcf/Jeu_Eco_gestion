@@ -1,6 +1,6 @@
-from random import randint, choice, sample
+from random import*
 from PIL import Image, ImageTk
-
+import classe as cl
 import customtkinter as ctk
 
 """
@@ -19,144 +19,33 @@ pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylin
 # ======================
 
 journal = []
+Action_joueur = []
 ETIQUETTES_PESTEL = ['Politique', 'Économique', 'Social', 'Technologique', 'Environnement', 'Légal']
+PESTEL = []
 case_clique=-1
 nb_tours = 0
 nb_tours_actuel = 0 
 nb_action_actuel = 0
-nb_action = 0
+nb_action = 3
+nombre_actuialité = 43
+
+
+
 
 # ======================
-# JARDIN & PLANTES
+# SYSTEME DE CHARGEMENT DES ACTIONS 
 # ======================
 
-
-
-class Jardin :
+liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter']
+def réalisé_actions(nb):
     """
-    Le Jardin contient les plantes
-    on peut réalisé differentte action dessus
+    Réalise une action selon ça valeur.
     """
-    def __init__(self,taille):
-        self.jardin = [[None]*taille for e in range (taille)]
-        self.recoltes= [] # pour le recolte des plantes
-        self.investissements = [] # pour les investissement realisé par le joueur
-        self.employés = [] # pour les employés du jardin
-    def __str__(self):
-        pass
-       # return f"Jardin(taille={len(self.jardin)}, recoltes={self.recoltes})"
-    def ajout_Plante(self,Plante,pos) :
-        """
-        ajoute une Plante du type Plante
-        pos un tuple de la position de la Plantes a positioner
-        """
-        if self.jardin[pos[0]][pos[1]] != None :
-            print(f'impossible : la position {pos} est deja occupee par une plante.')
-            return False
-        self.jardin[pos[0]][pos[1]] = Plante
-        print(f'la Plante {Plante.type} plantee en position {pos}')
-        return True
-        
-        
-    def suprime_Plante(self,pos) :
-        """
-        Suprime une Plante du type Plante
-        pos un tuple de la position de la Plantes a suprimé
-        """
-        if self.jardin[pos[0]][pos[1]] == None :
-            print(f'impossible : la position {pos} est deja vide.')
-            return False
-        self.jardin[pos[0]][pos[1]] = None
-        print(f'la Plante en position {pos} a ete supprimee')
-        return True
-     
-    def arroser_plante(self,pos): 
-        """
-        Arrose la plante à la position `pos`.
-        Retourne `False` si la position est invalide ou s'il n'y a pas de plante,
-        `True` après avoir fait grandir la plante.
-        """
-        try: # essayer de récupérer la plante à la position donnée
-            plante = self.jardin[pos[0]][pos[1]]
-        except Exception: # si la position est invalide ou que on tombe sur une erreur on return false: cela signifie que y a pas de plante dns cette position 
-            return False
-        if plante is None:
-            return False
-        Plante.grandir(plante)
-        return True
-    # j'espere avoir etait clair dans mes explications
-
-    def recolter(self,pos): #il nous faudra une varariable pour mettre tous nos recolter(en precisant le produit et la quantité recolté) 
-        try:
-            plante = self.jardin [pos[0]][pos[1]]
-        except Exception:
-            return False
-        if plante == None:
-            return False
-        if plante.niveau <3:
-            return f'La plante {plante.type} n\'est pas encore mure, niveau actuel: {plante.niveau}'
-        nouvelle_recolte = {plante.type, plante.qualité}
-        self.recoltes.append(nouvelle_recolte)
-        self.jardin [pos[0]][pos[1]] = None #supprimer la plante du jardin après recolte dans cette position
-        print(f'Recolte de la plante {plante.type} effectuée avec une qualite de {plante.qualité}.')
-        return True
     
-    def desherber(self,pos): 
-        try:
-            plante = self.jardin [pos[0]][pos[1]]
-        except Exception:
-            return False
-        if plante == None:
-            return False
-        if hasattr(plante,'abimé'): # si la plante a une méthode abimé
-            self.jardin [pos[0]][pos[1]] = None #supprimer la plante
-        return True
-    """
-        #un employé qui sera spécialisé sur l'arrosage pourra arroser plusieur plante en une seul action
-        def spésialisation_employé(self,employé,type_spésialisation):
-        '''
-        permet de spésialiser un employé dans un domaine
-        '''
-        employé.spésialisation = type_spésialisation"""
-        
-
-class Plante :
-    '''
-    une plante peu etre mis dans le jardin, elle a un niveau qui correspond a son niveau de maturité (0;3)
-    la plante a aussi une qualité qui peut être impacté par les pecticide la meteo (0;3)
-    la plante peu etre infecté par les insect
-    '''
-    #les attribut de la plante
-    def __init__(self,id_plante,type_plante):
-        self.id = id_plante
-        self.type = type_plante
-        self.niveau = 0
-        self.qualité = 2
-        self.infecté = False
-    # pour pouvoir afficher une plante
-    def __str__(self):
-        return f"Plante(type={self.type}, niveau={self.niveau}, qualite={self.qualité}, infecte={self.infecté})"
-    
-    def grandir(self) :
-        if self.niveau<3 and not self.infecté:
-            self.niveau+=1
-        
-    def abimé(self):
-        self.qualité -= 1
-            
-    def insect(self) :
-        if self.infecté :
-            self.qualité -= 1
-        self.infecté = True
-        
-    def soin (self):
-        self.qualité += 1
-
 # ======================
 # AFFICHAGE 
 # ======================
 
-        
 
 ### initialisation de la fenetre graphique ###
 Mafenetre = ctk.CTk()
@@ -209,25 +98,6 @@ def affichage():
     jardinier.place(x=10,y=480)
 
 
-
-def afficher_jardin_print(jardin_pla):
-    """
-    Affiche le contenu du jardin avec les positions [ligne, colonne].
-    Affiche '(vide)' pour les cases vides.
-    """
-    any_plant = any(cell is not None for row in jardin_pla.jardin for cell in row)
-    if not any_plant:
-        print("Aucune plante dans le jardin.")
-        return
-    for i, row in enumerate(jardin_pla.jardin):
-        for j, cell in enumerate(row):
-            if cell is None:
-                print(f"[{i},{j}] : (vide)")
-            else:
-                print(f"[{i},{j}] : {cell}")
-    """
-    Le Jardin contient les plantes
-    """
    
 def affichage_journal_de_bord_print(liste_evenements):
     print("Journal de bord :")
@@ -257,8 +127,8 @@ def affichage_journal_de_bord():
     conteur = 120
     for elt in journal :
         
-        print(str(elt[1][1]))
-        label  = ctk.CTkLabel(Affichage_journal, text=str(elt[1][1]),width=200, height=50, text_color = 'black', font = texte, wraplength = 450 )
+        print(str(elt[1]))
+        label  = ctk.CTkLabel(Affichage_journal, text=str(elt[1]),width=200, height=50, text_color = 'black', font = texte, wraplength = 450 )
         label.place(x=50,y=conteur)
         conteur+=100
     Quitter = ctk.CTkButton(Affichage_journal, text = 'QUITTER', width=50,height=50,command=Journal.destroy)
@@ -341,134 +211,67 @@ def choix_case():
                              width=80, height=80, fg_color="brown")
         btn.place(x=posX, y=posY)
         boutons_selection.append(btn)
+
+    
 # ======================
 # EVENEMENTS
 # ======================
 
-def charger_evenements(journal_bord):
-    """Lit et parse le fichier `journal_bord.txt`.
+def Charger_Actualité(ligne_choix):
+    """Lit le fichier et le transforme en tuple `journal_bord.txt`.
 
     Renvoie une liste d'événements sous la forme [(types_evt, texte), ...].
     Spécialité: ingestion de données d'événements externes; ne modifie pas les jauges.
     """
 
-    evenements = []
+    
 
-    with open(journal_bord, "r", encoding="utf-8") as fichier:
-        for ligne in fichier:
-            ligne = ligne.strip()
-            if not ligne:
-                continue
+    Actualités = []
+    fichier = open('journal_bord.txt', "r", encoding="utf-8")
+    lignes = fichier.readlines()
+    fichier.close()
 
-            try:
-                # Contenu entre [ ]
-                debut = ligne.index("[") + 1
-                fin = ligne.index("]")
-                types = ligne[debut:fin].split(",")
+    # On commence à l'index 1 pour sauter la ligne "model"
+    for i in ligne_choix:
+        ligne = lignes[i].strip()
+        
+        if ligne: # On vérifie juste que la ligne n'est pas vide
+            parties = ligne.split('"') # Découpe la ligne par les guillemets
+            
+            # 1. On récupère les chiffres dans les premiers crochets [0,4]
+            pestel_brut = parties[0].split('[')[1].split(']')[0]
+            # On transforme en liste de chiffres (ex: [0, 4])
+            indices = [int(x) for x in pestel_brut.split(',')]
+            
+            # 2. Le texte est entre les guillemets
+            texte = parties[1]
+            
+            # 3. L'action est dans les derniers crochets [0]
+            action_brut = parties[2].split('[')[1].split(']')[0]
+            action = int(action_brut)
+            
+            # On ajoute le tuple (indices, texte, action)
+            Actualités.append((indices, texte, action))
+            
+    return Actualités
 
-                # Conversion en liste d'entiers
-                types_evt = [int(t.strip()) for t in types]
 
-                # Texte entre guillemets
-                debut_texte = ligne.index('"') + 1
-                fin_texte = ligne.rindex('"')
-                texte = ligne[debut_texte:fin_texte]
-
-                evenements.append((types_evt, texte))
-
-            except:
-                print("⚠️ Ligne ignorée :", ligne)
-
-    return evenements
-
-def organiser_evenements_par_categorie(liste_evenements):
-    categories = {i: [] for i in range(6)}
-
-    for types_evt, texte in liste_evenements:
-        for t in types_evt:
-            categories[t].append((types_evt, texte))
-
-    return categories
-
-def choix_evenement_exterieur(categories, nb_categories=3):
-    categories_disponibles = [c for c in categories if categories[c]]
-    if not categories_disponibles:
-        return []
-
-    categories_choisies = sample(
-        categories_disponibles,
-        min(nb_categories, len(categories_disponibles))
-    )
-
-    evenements = []
-    for cat in categories_choisies:
-        texte = choice(categories[cat])
-        categories[cat].remove(texte)
-        evenements.append((cat, texte))
-
-    return evenements
+def choix_evenement_exterieur(nb_evenements):
+    global nombre_actuialité
+    """Choisit aléatoirement des événements externes à afficher dans le journal de bord.
+    """
+    liste = []
+    for _ in range (nb_evenements):
+        liste.append(randint(13, nombre_actuialité))
+    return Charger_Actualité(liste)
 
 
 # ======================
 # ACTIONS & CONSEQUENCES
 # ======================
 
-def charger_actions(fichier_actions):
-    actions = {}  # dictionnaire pour stocker les actions
 
-    with open(fichier_actions, "r", encoding="utf-8") as fichier:
-        for ligne in fichier:
-            ligne = ligne.strip()
-            if not ligne:
-                continue
-
-            try:
-                # [id_action]
-                debut = ligne.index("[") + 1
-                fin = ligne.index("]")
-                id_action = ligne[debut:fin]
-
-                # "Texte affiché"
-                debut_txt = ligne.index('"') + 1
-                fin_txt = ligne.rindex('"')
-                texte = ligne[debut_txt:fin_txt]
-
-                actions[id_action] = {
-                    "texte": texte,
-                }
-
-            except Exception:
-                print("⚠️ Ligne invalide :", ligne)
-
-    return actions
-
-    actions = {}
-
-    with open(actions, "r", encoding="utf-8") as fichier:
-        for ligne in fichier:
-            ligne = ligne.strip()
-            if not ligne:
-                continue
-
-            try:
-                # [id_action]
-                debut = ligne.index("[") + 1
-                fin = ligne.index("]")
-                id_action = ligne[debut:fin]
-
-                # "Texte affiché"
-                debut_txt = ligne.index('"') + 1
-                fin_txt = ligne.rindex('"')
-                texte = ligne[debut_txt:fin_txt]
-
-                actions[id_action] = {
-                    "texte": texte,
-                }
-
-            except Exception:
-                print("⚠️ Ligne invalide :", ligne)
-
-    return actions
+        
 
 def afficher_menu_actions(actions):
     print("\nActions disponibles :")
@@ -477,205 +280,45 @@ def afficher_menu_actions(actions):
     print("0 - Terminer le tour")
 
 def choisir_action(actions):
-    afficher_menu_actions(actions)
-
-    try:
-        choix = int(input("Votre choix : "))
-        if choix == 0:
-            return None
-        if 1 <= choix <= len(actions):
-            return list(actions.keys())[choix - 1]
-    except ValueError:
-        pass
-
-    print("❌ Choix invalide")
-    return choisir_action(actions)
-
-def recuperer_coordonnees():
-    while True:
-        try:
-            x = int(input("Ligne : "))
-            y = int(input("Colonne : "))
-            return (x, y)
-        except ValueError:
-            print("Erreur récupération des coordonnées")
+    """permet de savoir quelle action le joueur a choisie parmis celles proposées 
+    et la realise lk'action stocker dfans le fichier action 
+    """
 
 #______________________________________________________________
-def modifie_jauge(PESTEL, index, delta):
+def modifie_jauge(PESTEL, action, actualité):
     """Modifie la valeur d'une jauge PESTEL et borne la valeur entre 0 et 100.
+    en fonction de l'action réalisée par le joueur.
+    si le joueur realise des action pestel, les jauges pestel sont modifiées en conséquence
+    si les acction demander dans actualité ne sont pas realisé chute des jauges pestel
 
     Rappel indices: 0=Politique, 1=Économique, 2=Social, 3=Technologique, 4=Environnement, 5=Légal.
-    Utiliser cette fonction pour appliquer des impacts (+/-) sur les jauges.
+   
+    
     """
-    if 0 <= index < len(PESTEL):
-        PESTEL[index] = max(0, min(100, PESTEL[index] + delta))
+    
 
-#______________________________________________________________
-def _normaliser_texte(s):
-    """Normalise une chaîne pour permettre une recherche tolérante (comparaisons texte)."""
-    return ''.join(c.lower() for c in s if c.isalnum() or c.isspace()).strip()
-
-
-def charger_fiche_actions(path):
-    """Charge la fiche compacte (fiche_actions_joueur.txt).
-
-    Retourne un dict dont chaque cle est le texte d'événement normalisé et les valeurs
-    sont deux entrées: 'pos' et 'neg' contenant {"tag": indice_jauge, "texte": action, "score": delta}.
+def evenement(PESTEL):
+    """Gère les événements en fonction des jauges PESTEL.
+    Si une jauge est trop basse, un événement négatif se produit.
+    Si une jauge est trop haute, un événement positif se produit.
     """
-    fiche = {}
-    import re
-    # Lire et nettoyer les lignes non vides
-    with open(path, encoding="utf-8") as f:
-        lines = [l.strip() for l in f if l.strip()]
-    i = 0
-    while i < len(lines):
-        if lines[i].startswith("#"):
-            # 1) Extraire le titre de l'événement (ligne commençant par #)
-            evt = lines[i].strip("# ").strip()
-            # ligne suivante: [tag],"action",+5 (action positive)
-            try:
-                pos_line = lines[i+1]
-                neg_line = lines[i+2]
-            except IndexError:
-                # fiche mal formée -> arrêter
-                break
-
-            # parse_line récupère l'indice de jauge (tag), le texte de l'action et le score
-            def recuperation_ind_jauge(l):
-                debut = l.index("[") + 1
-                fin = l.index("]")
-                # tag : indice (0..5) de la jauge affectée
-                tag = int(l[debut:fin].split(",")[0])
-                # texte : la portion entre guillemets
-                texte = l.split('"')[1]
-                # score : la valeur numérique en fin de ligne (+5 ou -5)
-                score_match = re.search(r'([+-]?\d+)$', l)
-                score = int(score_match.group(1)) if score_match else 0
-                return {"tag": tag, "texte": texte, "score": score}
-
-            # Stocker sous une clé normalisée pour faciliter les recherches tolérantes
-            fiche[_normaliser_texte(evt)] = {"pos": recuperation_ind_jauge(pos_line), "neg": recuperation_ind_jauge(neg_line)}
-            # passer au bloc suivant
-            i += 3
-        else:
-            i += 1
-    return fiche
-
-
-def recuperer_fiche_evenement(fiche, evt_text):
-    """Recherche la fiche d'actions correspondant à `evt_text` via normalisation.
-
-    Méthode: normaliser le texte d'événement puis effectuer une correspondance par sous-chaîne
-    (permet d'être tolérant aux variations mineures de formulation).
-    Renvoie (fiche_entry, cle_utilisee) ou (None, None) si aucune fiche trouvée.
-    """
-    key = _normaliser_texte(evt_text)
-    for k in fiche:
-        # Si la clé de fiche est contenue dans le texte de l'événement (ou inversement), on considère que c'est la même chose
-        if k in key or key in k:
-            return fiche[k], k
-    return None, None
-
-#______________________________________________________________
-def appliquer_consequence(action, PESTEL, jardin):
-    """Exécute une action identifiée par `action` et applique les effets correspondants.
-
-    Actions gérées et impacts (exemples appliqués dans la fonction) :
-    - 'ajouter_plante' : Économique -5 (coût), Politique +1 (image)
-    - 'supprimer'      : Social -1 (mécontentement local)
-    - 'arroser'        : Environnement -3 (consommation eau), Politique +1
-    - 'recolter'       : Économique +5 (vente)
-    - 'sarcler'        : Politique / image +1
-    - 'soin'           : Politique / qualité +1
-
-    Remarque : Ce sont des exemples d'impacts ; vous pouvez ajuster les valeurs pour l'équilibrage.
-    """
-    print(f"Action choisie : {action}")
-
-    # --- ajouter_plante : demander position et type, ajouter la plante, appliquer coûts/effets ---
-    if action == "ajouter_plante":
-        pos = recuperer_coordonnees()  # demander coordonnées au joueur
-        typ = input("Type de plante : ")  # demander type
-        # générer un id simple basé sur le nombre de plantes existantes
-        new_id = sum(1 for row in jardin.jardin for c in row if c is not None)
-        plante = Plante(new_id, typ)
-        # Si l'ajout réussit, appliquer des modifications de jauges
-        if jardin.ajout_Plante(plante, pos):
-            # coût économique lié à l'achat/plantation
-            modifie_jauge(PESTEL, 1, -5)
-            # léger effet d'image (politique / réputation)
-            modifie_jauge(PESTEL, 0, +1)
-        return
-
-    # --- supprimer : retirer une plante, impact social si suppression mal perçue ---
-    if action == "supprimer":
-        pos = recuperer_coordonnees()
-        if jardin.supprime_Plante(pos):
-            modifie_jauge(PESTEL, 2, -1)  # baisse satisfaction locale
-        return
-
-    # --- arroser : effectue l'entretien, consomme de l'eau (impact Environnement) ---
-    if action == "arroser":
-        pos = recuperer_coordonnees()
-        if jardin.arroser_plante(pos):
-            # consommation d'eau -> impact négatif sur jauge Environnement (index 4)
-            modifie_jauge(PESTEL, 4, -3)
-            # petit effet positif sur l'image / qualité
-            modifie_jauge(PESTEL, 0, +1)
-        return
-
-    # --- recolter : tenter de récolter une plante mûre et appliquer gain économique ---
-    if action == "recolter":
-        pos = recuperer_coordonnees()
-        res = jardin.recolter(pos)
-        if res is True:
-            # récolte réussie -> rentrée d'argent
-            modifie_jauge(PESTEL, 1, +5)
-        else:
-            # res contient le message d'erreur si plante pas mûre
-            print(res)
-        return
-
-    # --- sarcler : enlever les mauvaises herbes ou plantes abîmées ---
-    if action == "sarcler":
-        pos = recuperer_coordonnees()
-        if jardin.sarcler(pos):
-            # amélioration d'image/qualité locale
-            modifie_jauge(PESTEL, 0, +1)
-        return
-
-    # --- soin : soigner une plante, amélioration de sa qualité ---
-    if action == "soin":
-        pos = recuperer_coordonnees()
-        try:
-            plante = jardin.jardin[pos[0]][pos[1]]
-        except Exception:
-            plante = None
-        if plante:
-            plante.soin()
-            modifie_jauge(PESTEL, 0, +1)
-        else:
-            # informer le joueur qu'il n'y a rien à soigner
-            print("Aucune plante à soigner à cette position")
-        return
-    #_________________________________________________________________
-    # --- afficher_jardin : affiche l'état actuel du jardin ---
-    if action=="afficher_jardin":
-        afficher_jardin(jardin)
-        return
-
-    # Si l'action n'est pas reconnue, le joueur est informé
-    print("Action inconnue ou non gérée pour l'instant.")
-
+    for i, valeur in enumerate(PESTEL):
+        if valeur < 20:
+            print(f"Événement négatif lié à la jauge {ETIQUETTES_PESTEL[i]}")
+            # Appliquer les conséquences négatives ici
+        elif valeur > 80:
+            print(f"Événement positif lié à la jauge {ETIQUETTES_PESTEL[i]}")
+            # Appliquer les conséquences positives ici
 
 # ======================
 # BOUCLE DE JEU
 # ======================
 
 def fin_de_tour():
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur,PESTEL
     print("Actions du joueur...")
-    actions= charger_actions("actions.txt")
+    print(Action_joueur)
+    modifie_jauge(PESTEL, Action_joueur, journal)
     ### actualisé les jauges pestel 
     print(
     f"Jauges PESTEL : "
@@ -695,39 +338,48 @@ def fin_de_tour():
 
 
 def faire_actions_joueur() :
-    global nb_action_actuel
+    global nb_action_actuel,Action_joueur,liste_action_possible
     print('A vous de jouer')
-   
+    action = ""
+    while action != 'fin' and nb_action_actuel >0 :
+        nb = int(input(f'Vous avez {nb_action_actuel} actions, quelle action voulez-vous faire ? (entrez le numéro de l\'action ou "fin" pour terminer le tour) '))
+        action=liste_action_possible[nb]
+        print('vous avez choisi l\'action : ', action)
+        Action_joueur.append(nb)
+        if nb != 0:
+            nb_action_actuel -=1
+            réalisé_actions(action)
+    fin_de_tour()
     ### action 
     ### Boutton fin de tour 
 def tour(): 
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,evenements
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur
     print(f"\n=== TOUR {nb_tours_actuel} ===")
-   
-    categories = organiser_evenements_par_categorie(evenements)
-    journal = choix_evenement_exterieur(categories, 3)
+    
+    journal = choix_evenement_exterieur( 3)
     nb_action_actuel = nb_action
+    Action_joueur = []
+
     # mettre un message comme quoi le journal de bord a ete mis a jour 
 
     afficher_jardin()
     faire_actions_joueur()
 
 def jouer(tours):
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,evenements
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL
     nb_tours_actuel = 0 
     nb_tours = tours
     PESTEL = init_jauge()
 
     # Création du jardin
-    mon_jardin = Jardin(3)
+    mon_jardin = cl.Jardin(3)
 
     # Création de plantes
-    p1 = Plante(0, "tomate")
+    p1 = cl.Plante(0, "tomate")
 
     # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
 
-    evenements = charger_evenements("journal_bord.txt")
     tour()
 
  

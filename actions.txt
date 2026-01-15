@@ -1,6 +1,7 @@
-[ajouter_plante],"Ajouter une plante",(pos, plante);
-[supprimer],"Supprimer une plante",(pos);
-[arroser],"Arroser une plante",(pos);
-[recolter],"Récolter une plante",(pos);
-[desherber],"Désherber",(pos);
-[soin],"Soigner une plante",(pos);
+[fin],"fin_de_tour",(),0;
+[ajouter_plante],"Ajouter une plante",(pos, plante),1;
+[supprimer],"Supprimer une plante",(pos),2;
+[arroser],"Arroser une plante",(pos),3;
+[recolter],"Récolter une plante",(pos),4;
+[desherber],"Désherber",(pos),5;
+[soin],"Soigner une plante",(pos),6;
