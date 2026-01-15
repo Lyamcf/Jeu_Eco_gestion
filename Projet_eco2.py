@@ -7,7 +7,7 @@ import customtkinter as ctk
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install bibliotheque/darkdetect-0.8.0-py3-none-any.whl
-pip3 install bibliotheque/packaging-25.0-py3-none-any.whl
+
 pip3 install bibliotheque/customtkinter-5.2.2-py3-none-any.whl
 pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 """
@@ -37,10 +37,151 @@ nombre_actuialité = 43
 # ======================
 
 liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter']
+
+def charger_types_plantes():
+    """
+    Charge les types de plantes depuis le fichier type_plantes.txt
+    
+    Retour:
+    -------
+    list : Liste des noms de plantes disponibles
+    """
+    types_plantes = []
+    try:
+        with open('type_plantes.txt', 'r', encoding='utf-8') as fichier:
+            lignes = fichier.readlines()
+            for ligne in lignes:
+                if ligne.strip():  # Ignorer les lignes vides
+                    # Extraire le nom entre les crochets
+                    nom = ligne.split('[')[1].split(']')[0].strip()
+                    types_plantes.append(nom)
+            
+    except FileNotFoundError:
+        print("Erreur : Fichier type_plantes.txt non trouvé")
+        types_plantes = ['tomate']  # Valeur par défaut
+    
+    return types_plantes
+
+# Charger les types de plantes au démarrage
+types_plantes_disponibles = charger_types_plantes()
+
 def réalisé_actions(nb):
     """
-    Réalise une action selon ça valeur.
+    Réalise une action selon sa valeur.
+    
+    Paramètres:
+    -----------
+    nb : int
+        Le numéro de l'action à réaliser
+        0 = fin (ne rien faire)
+        1 = planter une nouvelle plante
+        2 = arroser une plante
+        3 = soin d'une plante
+        4 = insecticide (traiter les parasites)
+        5 = recolter une plante
     """
+    global mon_jardin
+    
+    if nb == 0:  # fin
+        print("Tour terminé")
+
+        
+    elif nb == 1:  # planter
+        print("Planter une nouvelle plante")
+        print("\nTypes de plantes disponibles :")
+        for i, plante in enumerate(types_plantes_disponibles, 1):
+            print(f"  {i}. {plante}")
+        
+        # Demander le type de plante
+        try:
+            choix_type = int(input(f"Choisissez le type de plante (1-{len(types_plantes_disponibles)}) : "))
+            if 1 <= choix_type <= len(types_plantes_disponibles):
+                type_plante = types_plantes_disponibles[choix_type - 1]
+            else:
+                print("Choix invalide")
+                type_plante = types_plantes_disponibles[0]
+        except (ValueError, IndexError):
+            print("Choix invalide")
+            type_plante = types_plantes_disponibles[0]
+        
+        # Demander la position
+        print("\nPosition dans le jardin (0-2 pour les deux axes) :")
+        try:
+            pos_i = int(input("Ligne (0-2) : "))
+            pos_j = int(input("Colonne (0-2) : "))
+            
+            if not (0 <= pos_i < mon_jardin.taille and 0 <= pos_j < mon_jardin.taille):
+                print("Position invalide (doit être entre 0 et 2)")
+                return
+            
+            if mon_jardin.jardin[pos_i][pos_j] is not None:
+                print("Cette case est déjà occupée")
+                return
+            
+            # Créer et planter la nouvelle plante
+            nouvelle_plante = cl.Plante(1, type_plante) # Niveau initial 1
+            mon_jardin.ajout_Plante(nouvelle_plante, (pos_i, pos_j))
+            print(f"✓ Plante ({type_plante}) plantée en position ({pos_i}, {pos_j})")
+            
+        except ValueError:
+            print("Erreur : veuillez entrer des nombres valides")
+        
+    elif nb == 2:  # arroser
+        print("Arroser toutes les plantes")
+        # Arroser toutes les plantes du jardin
+        plantes_arrosées = 0
+        for i in range(mon_jardin.taille):
+            for j in range(mon_jardin.taille):
+                if mon_jardin.jardin[i][j] is not None:
+                    mon_jardin.arroser_plante((i, j))
+                    plantes_arrosées += 1
+        if plantes_arrosées > 0:
+            print(f"✓ {plantes_arrosées} plante(s) arrosée(s)")
+        else:
+            print("Aucune plante à arroser")
+        
+    elif nb == 3:  # soin
+        print("Donner du soin à une plante")
+        # Soigner une plante abimée ou infectée
+        for i in range(mon_jardin.taille):
+            for j in range(mon_jardin.taille):
+                plante = mon_jardin.jardin[i][j]
+                if plante is not None and (plante.infecté or plante.qualité < 3):
+                    # Appeler la méthode soin() de la plante
+                    plante.soin()
+                    if plante.infecté:
+                        plante.infecté = False
+                    print(f"✓ Plante en position ({i}, {j}) soignée")
+                    return
+        print("Aucune plante à soigner")
+        
+    elif nb == 4:  # insecticide
+        print("Traiter les insectes")
+        # Traiter la première plante infectée
+        for i in range(mon_jardin.taille):
+            for j in range(mon_jardin.taille):
+                plante = mon_jardin.jardin[i][j]
+                if plante is not None and plante.infecté:
+                    plante.infecté = False
+                    plante.qualité = max(0, plante.qualité - 1)
+                    print(f"Plante en {(i, j)} traitée")
+                    return
+        print("Aucune plante infectée")
+        
+    elif nb == 5:  # recolter
+        print("Récolter une plante")
+        # Récolter la première plante mûre
+        plantes_recoltées = 0
+        for i in range(mon_jardin.taille):
+            for j in range(mon_jardin.taille):
+                plante = mon_jardin.jardin[i][j]
+                if plante is not None and plante.niveau == 3:
+                    mon_jardin.recolter((i, j))
+                    plantes_recoltées += 1
+        if plantes_recoltées > 0:
+            print(f"✓ {plantes_recoltées} plante(s) récoltée(s)")
+        else:
+            print("Aucune plante mûre à récolter")
     
 # ======================
 # AFFICHAGE 
@@ -285,64 +426,80 @@ def choisir_action(actions):
     """
 
 #______________________________________________________________
-def modifie_jauge(PESTEL, action, actualité):
-    """Modifie la valeur d'une jauge PESTEL et borne la valeur entre 0 et 100.
-    en fonction de l'action réalisée par le joueur.
-    si le joueur realise des action pestel, les jauges pestel sont modifiées en conséquence
-    si les acction demander dans actualité ne sont pas realisé chute des jauges pestel
 
-    Rappel indices: 0=Politique, 1=Économique, 2=Social, 3=Technologique, 4=Environnement, 5=Légal.
-   
-    
+def traiter_actualités(PESTEL, actions_joueur, actualités):
     """
-def choix_evenement(PESTEL): 
-    liste = []
-    i = 1
-    for elt in PESTEL :
-        if elt > 80 :
-            liste.append(i)
-        elif elt < 30 :
-            liste.append(-i)
-        i+=1
-    return liste
+    Traite les actualités en fonction des actions du joueur.
+    
+    Paramètres:
+    -----------
+    PESTEL : list
+        Les jauges PESTEL [P, E, S, T, En, L]
+    actions_joueur : list
+        Liste des numéros d'actions effectuées par le joueur
+    actualités : list
+        Liste des actualités [(indices_pestel, texte, action_demandée), ...]
+    
+    Retour:
+    -------
+    PESTEL : list
+        Les jauges mises à jour
+    """
+    
+    # Vérifier pour chaque actualité si l'action demandée a été réalisée
+    for indices_pestel, texte, action_demandée in actualités:
         
+        if action_demandée in actions_joueur:
+            # L'action demandée a été réalisée : augmenter les jauges
+            for idx in indices_pestel:
+                PESTEL[idx] = min(100, PESTEL[idx] + 10)
+            print(f"✓ Action correcte pour: {texte}")
+        else:
+            # L'action n'a pas été réalisée : diminuer les jauges
+            for idx in indices_pestel:
+                PESTEL[idx] = max(0, PESTEL[idx] - 15)
+            print(f"✗ Action manquante pour: {texte}")
+    
+    # Borne les valeurs entre 0 et 100
+    PESTEL = [max(0, min(100, val)) for val in PESTEL]
+    
+    return PESTEL
+
+
+def modifie_jauge(PESTEL, actions_joueur, actualités):
+    """
+    Modifie les valeurs des jauges PESTEL en fonction des actions du joueur et des actualités.
+    Wrapper pour traiter_actualités pour compatibilité.
+    
+    Paramètres:
+    -----------
+    PESTEL : list
+        Les jauges PESTEL [P, E, S, T, En, L]
+    actions_joueur : list
+        Liste des numéros d'actions effectuées par le joueur
+    actualités : list
+        Liste des actualités
+    
+    Retour:
+    -------
+    PESTEL : list
+        Les jauges mises à jour
+    """
+    return traiter_actualités(PESTEL, actions_joueur, actualités)
+    
 
 def evenement(PESTEL):
     """Gère les événements en fonction des jauges PESTEL.
     Si une jauge est trop basse, un événement négatif se produit.
     Si une jauge est trop haute, un événement positif se produit.
     """
-    ev = choix_evenement 
-    for elt in ev :
-        if elt > 0 :
-            if elt == 1 :
-                print("Le gouvernement voos soutien vous debloquer de nouvelle subvention :une plantes gratuite ")
-            elif elt == 2 :
-                print("meilleur rentabilité : prochaine plante recolté vaut double ")
-            elif elt == 3 :
-                print("une nouvelle mode est arrivé vous debloquer une plantes ")
-            elif elt == 4 :
-                print("une nouvelle technologies decouverte : toute vos plantes sont arrosés ")
-            elif elt == 5 :
-                print("label bio : bonus a la fin ")
-            elif elt == 6 :
-                print("confiances des partenaires: vous gagner une action au prochain tour ")
-            
-        else :
-            if elt == -1 :
-                print("instabilité politique : vous perdez une action")
-            elif elt == -2 :
-                print("inflation: peu plus acheter de plantes ")
-            elif elt == -3 :
-                print("une nouvelle mode est arrivé vous debloquer une plantes ")
-            elif elt == -4 :
-                print("obsolecsence des produits : certaine plantes été infecté ")
-            elif elt == -5 :
-                print("A cause de la polution et du rechauffement climatique une tempete s'abats : vous perdez une plantes ")
-            elif elt == -6 :
-                print("proces vous ne respecter pas les normes : vous perdez une plante recolté ")
-
-            
+    for i, valeur in enumerate(PESTEL):
+        if valeur < 20:
+            print(f"Événement négatif lié à la jauge {ETIQUETTES_PESTEL[i]}")
+            # Appliquer les conséquences négatives ici
+        elif valeur > 80:
+            print(f"Événement positif lié à la jauge {ETIQUETTES_PESTEL[i]}")
+            # Appliquer les conséquences positives ici
 
 # ======================
 # BOUCLE DE JEU
@@ -352,7 +509,7 @@ def fin_de_tour():
     global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur,PESTEL
     print("Actions du joueur...")
     print(Action_joueur)
-    modifie_jauge(PESTEL, Action_joueur, journal)
+    PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
     ### actualisé les jauges pestel 
     print(
     f"Jauges PESTEL : "
