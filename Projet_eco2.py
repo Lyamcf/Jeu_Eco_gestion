@@ -295,20 +295,54 @@ def modifie_jauge(PESTEL, action, actualité):
    
     
     """
-    
+def choix_evenement(PESTEL): 
+    liste = []
+    i = 1
+    for elt in PESTEL :
+        if elt > 80 :
+            liste.append(i)
+        elif elt < 30 :
+            liste.append(-i)
+        i+=1
+    return liste
+        
 
 def evenement(PESTEL):
     """Gère les événements en fonction des jauges PESTEL.
     Si une jauge est trop basse, un événement négatif se produit.
     Si une jauge est trop haute, un événement positif se produit.
     """
-    for i, valeur in enumerate(PESTEL):
-        if valeur < 20:
-            print(f"Événement négatif lié à la jauge {ETIQUETTES_PESTEL[i]}")
-            # Appliquer les conséquences négatives ici
-        elif valeur > 80:
-            print(f"Événement positif lié à la jauge {ETIQUETTES_PESTEL[i]}")
-            # Appliquer les conséquences positives ici
+    ev = choix_evenement 
+    for elt in ev :
+        if elt > 0 :
+            if elt == 1 :
+                print("Le gouvernement voos soutien vous debloquer de nouvelle subvention :une plantes gratuite ")
+            elif elt == 2 :
+                print("meilleur rentabilité : prochaine plante recolté vaut double ")
+            elif elt == 3 :
+                print("une nouvelle mode est arrivé vous debloquer une plantes ")
+            elif elt == 4 :
+                print("une nouvelle technologies decouverte : toute vos plantes sont arrosés ")
+            elif elt == 5 :
+                print("label bio : bonus a la fin ")
+            elif elt == 6 :
+                print("confiances des partenaires: vous gagner une action au prochain tour ")
+            
+        else :
+            if elt == -1 :
+                print("instabilité politique : vous perdez une action")
+            elif elt == -2 :
+                print("inflation: peu plus acheter de plantes ")
+            elif elt == -3 :
+                print("une nouvelle mode est arrivé vous debloquer une plantes ")
+            elif elt == -4 :
+                print("obsolecsence des produits : certaine plantes été infecté ")
+            elif elt == -5 :
+                print("A cause de la polution et du rechauffement climatique une tempete s'abats : vous perdez une plantes ")
+            elif elt == -6 :
+                print("proces vous ne respecter pas les normes : vous perdez une plante recolté ")
+
+            
 
 # ======================
 # BOUCLE DE JEU
