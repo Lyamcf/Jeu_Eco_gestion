@@ -33,7 +33,10 @@ seuil_bas = 20
 seuil_haut = 80
 peut_faire_action = False
 mon_jardin = None
-
+type_plante = ["colza","romarin","tomate","orchide"]
+type_plante_accessible = ["colza","romarin","tomate"]
+fleur_can=None
+fleur_choisie=""
 
 # ======================
 # AFFICHAGE 
@@ -75,12 +78,11 @@ def afficher_jardin ():
     global jeu,mon_jardin 
     affichage_création_jardin()
     ligne = 0
-    colonne =0
+    
     for elt in mon_jardin.jardin:
+        colonne =0
         for el in elt :
-            if el == None :
-                continue
-            else : 
+            if el != None :
                 
                 chemin = "asset/fleur/"+str(el.type)+str(el.niveau)+".png"
                 image_plante = ctk.CTkImage(light_image=Image.open(chemin),
@@ -169,6 +171,100 @@ def affichage_création_jardin():
 def init_jauge():
     # P, E, S, T, E, L
     return [50, 50, 50, 50, 50, 50]
+# ======================
+# choix d'une case 
+# ======================
+
+def choix_case(callback):
+    global boutons_selection, label_selection
+
+    label_selection = ctk.CTkLabel(
+        jeu, text='SELECTIONNER UNE CASE',
+        fg_color='red', width=200, height=20, text_color="white"
+    )
+    label_selection.place(x=230, y=115)
+
+    boutons_selection = []
+
+    def selectionner_case(numero):
+        for b in boutons_selection:
+            b.destroy()
+        label_selection.destroy()
+        print(numero)
+        callback(numero) 
+
+    for i in range(1, 10):
+        posX = 200 + ((i-1) % 3) * 100
+        posY = 200 + ((i-1) // 3) * 100
+
+        btn = ctk.CTkButton(
+            jeu, text="",
+            command=lambda n=i: selectionner_case(n),
+            width=80, height=80, fg_color="brown"
+        )
+        btn.place(x=posX, y=posY)
+        boutons_selection.append(btn)
+
+
+
+# ======================
+# SYSTEME DE CHARGEMENT DES FLEURS
+# ======================
+def selectionner_Fleur_continuer(nb):
+    """Cette fonction est appelée quand on clique sur un bouton de choix"""
+    global fleur_choisie, mon_jardin
+
+    if mon_jardin.jardin[nb//3][(nb - 1) % 3] != None :
+        print('invalide')
+        choix_case(selectionner_Fleur_continuer)
+    else :
+        nouvelle_plante = cl.Plante(fleur_choisie)
+        print((nb//3, (nb - 1) % 3))
+        mon_jardin.ajout_Plante(nouvelle_plante,(nb//3, (nb - 1) % 3))
+        print(mon_jardin.jardin)
+        afficher_jardin()
+
+
+
+def selectionner_Fleur(numero):
+    """Cette fonction est appelée quand on clique sur un bouton de choix"""
+    global  fleur_can,fleur_choisie
+    fleur_can.destroy()
+    fleur_choisie = type_plante_accessible[numero]
+    choix_case(selectionner_Fleur_continuer)
+
+
+  
+def choix_fleur(): 
+    global fleur_can,type_plante_accessible
+    fleur_can = ctk.CTkCanvas(Mafenetre, width=700, height=700 ,bg="#8DD618")
+    fleur_can.place(x=0,y=0)
+
+    for i in range(0, len(type_plante_accessible)):
+     
+        posX = 400
+        posY = 200 + ((i-1) ) * 100
+       
+
+        
+      
+        btn = ctk.CTkButton(fleur_can, text=type_plante_accessible[i], 
+                             command=lambda n=i: selectionner_Fleur(n), 
+                             width=80, height=80, fg_color="blue")
+        btn.place(x=posX, y=posY)
+
+
+def recolter_fleur_continuer(nb) : 
+    global mon_jardin
+    if mon_jardin.jardin[nb//3][(nb - 1) % 3] != None and (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
+        print('invalide')
+        choix_case(selectionner_Fleur_continuer)
+    else :
+        mon_jardin.recolter((nb//3,(nb - 1) % 3))
+
+
+def recolter_fleur() :
+    choix_case(recolter_fleur_continuer)
 
 # ======================
 # SYSTEME DE CHARGEMENT DES ACTIONS 
@@ -176,32 +272,6 @@ def init_jauge():
 
 liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
 
-def charger_types_plantes():
-    """
-    Charge les types de plantes depuis le fichier type_plantes.txt
-    
-    Retour:
-    -------
-    list : Liste des noms de plantes disponibles
-    """
-    types_plantes = []
-    try:
-        with open('type_plantes.txt', 'r', encoding='utf-8') as fichier:
-            lignes = fichier.readlines()
-            for ligne in lignes:
-                if ligne.strip():  # Ignorer les lignes vides
-                    # Extraire le nom entre les crochets
-                    nom = ligne.split('[')[1].split(']')[0].strip()
-                    types_plantes.append(nom)
-            
-    except FileNotFoundError:
-        print("Erreur : Fichier type_plantes.txt non trouvé")
-        types_plantes = ['tomate']  # Valeur par défaut
-    
-    return types_plantes
-
-# Charger les types de plantes au démarrage
-types_plantes_disponibles = charger_types_plantes()
 
 def realise_actions(nb):
     """
@@ -218,7 +288,7 @@ def realise_actions(nb):
         4 = insecticide (traiter les parasites)
         5 = recolter une plante
     """
-    global mon_jardin
+    global mon_jardin,fleur_can
     
     if nb == 0:  # fin
         print("Tour terminé")
@@ -228,43 +298,7 @@ def realise_actions(nb):
         
     elif nb == 1:  # planter
         print("Planter une nouvelle plante")
-        print("\nTypes de plantes disponibles :")
-        for i, plante in enumerate(types_plantes_disponibles, 1):
-            print(f"  {i}. {plante}")
-        
-        # Demander le type de plante
-        try:
-            choix_type = int(input(f"Choisissez le type de plante (1-{len(types_plantes_disponibles)}) : "))
-            if 1 <= choix_type <= len(types_plantes_disponibles):
-                type_plante = types_plantes_disponibles[choix_type - 1]
-            else:
-                print("Choix invalide")
-                type_plante = types_plantes_disponibles[0]
-        except (ValueError, IndexError):
-            print("Choix invalide")
-            type_plante = types_plantes_disponibles[0]
-        
-        # Demander la position
-        print("\nPosition dans le jardin (0-2 pour les deux axes) :")
-        try:
-            pos_i = int(input("Ligne (0-2) : "))
-            pos_j = int(input("Colonne (0-2) : "))
-            
-            if not (0 <= pos_i < mon_jardin.taille and 0 <= pos_j < mon_jardin.taille):
-                print("Position invalide (doit être entre 0 et 2)")
-                return
-            
-            if mon_jardin.jardin[pos_i][pos_j] is not None:
-                print("Cette case est déjà occupée")
-                return
-            
-            # Créer et planter la nouvelle plante
-            nouvelle_plante = cl.Plante(1, type_plante) # Niveau initial 1
-            mon_jardin.ajout_Plante(nouvelle_plante, (pos_i, pos_j))
-            print(f"✓ Plante ({type_plante}) plantée en position ({pos_i}, {pos_j})")
-            
-        except ValueError:
-            print("Erreur : veuillez entrer des nombres valides")
+        choix_fleur()
         
     elif nb == 2:  # arroser
         print("Arroser toutes les plantes")
@@ -273,8 +307,12 @@ def realise_actions(nb):
         for i in range(mon_jardin.taille):
             for j in range(mon_jardin.taille):
                 if mon_jardin.jardin[i][j] is not None:
-                    mon_jardin.arroser_plante((i, j))
-                    plantes_arrosées += 1
+                    if mon_jardin.jardin[i][j].niveau <2:
+                        mon_jardin.arroser_plante((i, j))
+                        plantes_arrosées += 1
+                    else :
+                        mon_jardin.jardin[i][j].abimé()
+
         if plantes_arrosées > 0:
             print(f"✓ {plantes_arrosées} plante(s) arrosée(s)")
         else:
@@ -286,11 +324,9 @@ def realise_actions(nb):
         for i in range(mon_jardin.taille):
             for j in range(mon_jardin.taille):
                 plante = mon_jardin.jardin[i][j]
-                if plante is not None and (plante.infecté or plante.qualité < 3):
+                if plante is not None and ( plante.qualité < 2):
                     # Appeler la méthode soin() de la plante
                     plante.soin()
-                    if plante.infecté:
-                        plante.infecté = False
                     print(f"✓ Plante en position ({i}, {j}) soignée")
                     return
         print("Aucune plante à soigner")
@@ -309,19 +345,7 @@ def realise_actions(nb):
         print("Aucune plante infectée")
         
     elif nb == 5:  # recolter
-        print("Récolter une plante")
-        # Récolter la première plante mûre
-        plantes_recoltées = 0
-        for i in range(mon_jardin.taille):
-            for j in range(mon_jardin.taille):
-                plante = mon_jardin.jardin[i][j]
-                if plante is not None and plante.niveau == 3:
-                    mon_jardin.recolter((i, j))
-                    plantes_recoltées += 1
-        if plantes_recoltées > 0:
-            print(f"✓ {plantes_recoltées} plante(s) récoltée(s)")
-        else:
-            print("Aucune plante mûre à récolter")
+        recolter_fleur()
 
     # actualisation 
     afficher_jardin ()
@@ -369,43 +393,6 @@ def choix_action_joueur():
         btn.place(x=posX, y=posY)
         
     
-
-# ======================
-# choix d'une case 
-# ======================
-
-def selectionner_case(numero):
-    """Cette fonction est appelée quand on clique sur un bouton de choix"""
-    global case_clique, boutons_selection,label_selection
-    case_clique = numero
-   
-    
-    for b in boutons_selection:
-        b.destroy()
-    label_selection.destroy()
-    return case_clique
-
-def choix_case():
-    global jeu, boutons_selection, label_selection
-    
-    label_selection = ctk.CTkLabel(jeu, text='SELECTIONNER UNE CASE', fg_color='red', 
-                                   width=200, height=20, text_color="white")
-    label_selection.place(x=230, y=115)
-
-    boutons_selection = []
-    
-
-    for i in range(1, 10):
-     
-        posX = 200 + ((i-1) % 3) * 100
-        posY = 200 + ((i-1) // 3) * 100
-        
-      
-        btn = ctk.CTkButton(jeu, text="", 
-                             command=lambda n=i: selectionner_case(n), 
-                             width=80, height=80, fg_color="brown")
-        btn.place(x=posX, y=posY)
-        boutons_selection.append(btn)
 
 
 
@@ -637,14 +624,14 @@ def jouer(tours):
     mon_jardin = cl.Jardin(3)
 
     # Création de plantes
-    p1 = cl.Plante(0, "tomate")
+    p1 = cl.Plante("tomate")
 
     # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
 
     affichage()
         
-
+    
     tour()
 
  

@@ -6,8 +6,7 @@ class Plante:
     Une plante peut être mise dans le jardin. 
     Elle a un niveau (maturité 0 à 3) et une qualité (0 à 3).
     '''
-    def __init__(self, id_plante, type_plante):
-        self.id = id_plante
+    def __init__(self, type_plante):
         self.type = type_plante
         self.niveau = 0
         self.qualité = 2
@@ -79,7 +78,7 @@ class Jardin:
             return False
         if plante is None:
             return False
-        if plante.niveau < 3:
+        if plante.niveau < 2:
             return f'La plante {plante.type} n\'est pas encore mûre (niveau {plante.niveau}).'
         
         nouvelle_recolte = {"type": plante.type, "qualite": plante.qualité}
