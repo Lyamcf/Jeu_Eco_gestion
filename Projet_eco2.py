@@ -633,6 +633,20 @@ def consequence_evenement(PESTEL):
 # ======================
 # CONSEQUENCES DIFFÉRÉES
 # ======================
+def appliquer_evenements_différés():
+    """
+    Applique tous les effets différés stockés dans `evenements_différés`.
+    Chaque fonction de la liste est appelée, puis la liste est vidée.
+    Effets : insectes, croissance écologique, dégradation, légal, économique, social, technologique...
+    """
+    global evenements_différés
+
+    # Appliquer tous les effets différés
+    for effet in evenements_différés:
+        effet()  # appelle la fonction (ex: arrivee_insectes, croissance_ecologique, etc.)
+
+    # Vider la liste pour que les effets ne se répètent pas
+    evenements_différés.clear()
 
 def arrivee_insectes():
     """
@@ -782,6 +796,8 @@ def fin_de_tour():
     print(Action_joueur)
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
     consequence_evenement(PESTEL)
+    appliquer_evenements_différés()
+
     ### actualisé les jauges pestel 
     print(
     f"Jauges PESTEL : "
@@ -792,7 +808,7 @@ def fin_de_tour():
     #### EVENEMENT
 
     #### Prochain tour #### 
-    nb_tours_actuel +1
+    nb_tours_actuel += 1
     if nb_tours == nb_tours_actuel :
         ###fin 
         print("\n=== FIN DU JEU ===")
@@ -809,11 +825,16 @@ def faire_actions_joueur() :
     ### action 
     ### Boutton fin de tour 
 def tour(): 
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur, PESTEL,modificateur_actions_social,actions_interdites,multiplicateur_cout_action,action_gratuite
     print(f"\n=== TOUR {nb_tours_actuel} ===")
     
     journal = choix_evenement_exterieur( 3)
-    nb_action_actuel = nb_action
+    nb_action_actuel = nb_action-modificateur_actions_social
+    actions_interdites = []
+    multiplicateur_cout_action = 1
+    action_gratuite = False
+    modificateur_actions_social = 0
+
     Action_joueur = []
 
     # mettre un message comme quoi le journal de bord a ete mis a jour 
