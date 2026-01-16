@@ -38,7 +38,7 @@ type_plante_accessible = ["colza","romarin","tomate"]
 fleur_can=None
 fleur_choisie=""
 Can_temp = None
-=======
+#=======
 evenements_différés = []
 nombre_insectes = 2
 multiplicateur_cout_action = 1
@@ -218,6 +218,8 @@ def choix_case(callback):
             width=80, height=80, fg_color="brown"
         )
         btn.place(x=posX, y=posY)
+
+
     btn = ctk.CTkButton(
         Can_temp, text="ANULER",
         command=lambda n=-1: selectionner_case(n),
@@ -233,15 +235,17 @@ def choix_case(callback):
 def selectionner_Fleur_continuer(nb):
     """Cette fonction est appelée quand on clique sur un bouton de choix"""
     global fleur_choisie, mon_jardin
-
-    if mon_jardin.jardin[nb//3][(nb - 1) % 3] != None :
+    nb -=1
+    if mon_jardin.jardin[nb//3][(nb) % 3] != None :
         print('invalide')
         choix_case(selectionner_Fleur_continuer)
     else :
         nouvelle_plante = cl.Plante(fleur_choisie)
-        mon_jardin.ajout_Plante(nouvelle_plante,(nb//3, (nb - 1) % 3)) 
+        mon_jardin.ajout_Plante(nouvelle_plante,(nb//3, (nb) % 3)) 
         afficher_jardin()
-
+    affichage_ajout_plante = ctk.CTkLabel(jeu, text="✓ Plante ajoutée", text_color="white", fg_color="green")
+    affichage_ajout_plante.place(x=300, y=100)
+    jeu.after(1000, affichage_ajout_plante.destroy)
 
 
 def selectionner_Fleur(numero):
@@ -310,8 +314,9 @@ def realise_actions(nb):
     global mon_jardin,fleur_can
     
     if nb == 0:  # fin
-        print("Tour terminé")
-
+        message_fin_tour = ctk.CTkLabel(jeu, text="✓ Fin de tour", text_color="white", fg_color="green")
+        message_fin_tour.place(x=300, y=100)
+        jeu.after(5000, message_fin_tour.destroy)
         fin_de_tour()
 
         
@@ -332,11 +337,18 @@ def realise_actions(nb):
                         plantes_arrosées += 1
                     else :
                         mon_jardin.jardin[i][j].abimé()
-
-        if plantes_arrosées > 0:
-            print(f"✓ {plantes_arrosées} plante(s) arrosée(s)")
-        else:
-            print("Aucune plante à arroser")
+        if plantes_arrosées == 1:
+            message_arrosage = ctk.CTkLabel(jeu, text=f"✓ {plantes_arrosées} plante arrosée", text_color="white", fg_color="green")
+            message_arrosage.place(x=300, y=100)
+            message_arrosage.after(2000, message_arrosage.destroy)
+        if plantes_arrosées > 1:
+            message_arrosage = ctk.CTkLabel(jeu, text=f"✓ {plantes_arrosées} plantes arrosées", text_color="white", fg_color="green")
+            message_arrosage.place(x=300, y=100)
+            message_arrosage.after(2000, message_arrosage.destroy)
+        if plantes_arrosées == 0:
+            message_erreur = ctk.CTkLabel(jeu, text="Aucune plante à arroser", text_color="white", fg_color="red")
+            message_erreur.place(x=300, y=100)
+            message_erreur.after(1000, message_erreur.destroy)
         
     elif nb == 3:  # soin
         print("Donner du soin à une plante")
@@ -348,8 +360,14 @@ def realise_actions(nb):
                     # Appeler la méthode soin() de la plante
                     plante.soin()
                     print(f"✓ Plante en position ({i}, {j}) soignée")
+                    message_soin = ctk.CTkLabel(jeu, text=f"✓ Plante en ({i}, {j}) soignée", text_color="white", fg_color="green")
+                    message_soin.place(x=300, y=100)
+                    message_soin.after(2000, message_soin.destroy)
                     return
         print("Aucune plante à soigner")
+        message_erreur_soin = ctk.CTkLabel(jeu, text="Aucune plante à soigner", text_color="white", fg_color="red")
+        message_erreur_soin.place(x=300, y=100)
+        message_erreur_soin.after(2000, message_erreur_soin.destroy)
         
     elif nb == 4:  # insecticide
         print("Traiter les insectes")
@@ -360,9 +378,13 @@ def realise_actions(nb):
                 if plante is not None and plante.infecté:
                     plante.infecté = False
                     plante.qualité = max(0, plante.qualité - 1)
-                    print(f"Plante en {(i, j)} traitée")
+                    message_insecticide = ctk.CTkLabel(jeu, text=f"✓ Plante en ({i}, {j}) traitée", text_color="white", fg_color="green")
+                    message_insecticide.place(x=300, y=100)
+                    message_insecticide.after(2000, message_insecticide.destroy)
                     return
-        print("Aucune plante infectée")
+        message_erreur_insecticide = ctk.CTkLabel(jeu, text="Aucune plante infectée", text_color="white", fg_color="red")
+        message_erreur_insecticide.place(x=300, y=100)
+        message_erreur_insecticide.after(1000, message_erreur_insecticide.destroy)
         
     elif nb == 5:  # recolter
         recolter_fleur()
@@ -384,7 +406,8 @@ def selectionner_action(numero):
         nb_action_actuel -=1
         realise_actions(numero)
         if nb_action_actuel <=0 :
-            realise_actions(0)
+            
+            jeu.after(2000, lambda: realise_actions(0))
 
         
 
