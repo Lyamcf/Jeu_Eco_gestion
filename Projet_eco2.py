@@ -28,18 +28,153 @@ nb_tours = 0
 nb_tours_actuel = 0 
 nb_action_actuel = 0
 nb_action = 3
-nombre_actuialité = 43
+nombre_actuialité = 40
 seuil_bas = 20
 seuil_haut = 80
+peut_faire_action = False
+mon_jardin = None
+
+
+# ======================
+# AFFICHAGE 
+# ======================
+
+
+### initialisation de la fenetre graphique ###
+Mafenetre = ctk.CTk()
+Mafenetre.geometry("700x700")
+Mafenetre.title("Le Jardin")
+Mafenetre.configure(bg="Dark")
 
 
 
+### importation des images ###
+
+
+journal_de_bord_image = ctk.CTkImage(light_image=Image.open("asset/journal_de_bord.png"),
+                                  dark_image=Image.open("asset/journal_de_bord.png"),
+                                  size=(70, 70))
+
+mascotte = ctk.CTkImage(light_image=Image.open("asset/mascotte.png"),
+                                  dark_image=Image.open("asset/mascotte.png"),
+                                  size=(130, 200))
+
+terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/Terre.png"),
+                                  dark_image=Image.open("asset/fleur/Terre.png"),
+                                  size=(80, 80))
+
+### Création des Canvas ### 
+jeu = ctk.CTkCanvas(Mafenetre, width=700, height=700 ,bg="#8DD618")
+jeu.pack()
+
+### Police custom tkinet ###
+Titre = ctk.CTkFont(family="Arial", size=30, weight="bold")
+texte = ctk.CTkFont(family="Times New Roman", size=20, weight="normal")
+
+def afficher_jardin ():
+    global jeu,mon_jardin 
+    affichage_création_jardin()
+    ligne = 0
+    colonne =0
+    for elt in mon_jardin.jardin:
+        for el in elt :
+            if el == None :
+                continue
+            else : 
+                
+                chemin = "asset/fleur/"+str(el.type)+str(el.niveau)+".png"
+                image_plante = ctk.CTkImage(light_image=Image.open(chemin),
+                                    dark_image=Image.open(chemin),
+                                    size=(80, 80))
+                plante = ctk.CTkLabel(jeu,text = "", image = image_plante , height=80,width=80)
+                plante.place(x=200+(100*colonne),y=200+(100*ligne))
+            colonne+=1
+        
+        ligne +=1
+
+def affichage():
+    '''
+    permet la création de l'interface graphique avec tkinter 
+    '''
+    global jeu 
+    button_journal = ctk.CTkButton(jeu, 
+                                   text="", 
+                                   command=affichage_journal_de_bord,
+                                    image=journal_de_bord_image,
+                                    corner_radius=50,
+                                    width=70, height=70,
+                                    fg_color="transparent",
+                                     )
+    button_journal.place(x=550, y=600)
+    jardinier = ctk.CTkLabel(jeu,image=mascotte, text="")
+    jardinier.place(x=10,y=480)
+    afficher_jardin ()
+    choix_action_joueur()
+
+
+   
+def affichage_journal_de_bord_print(liste_evenements):
+    print("Journal de bord :")
+    for cat, texte in liste_evenements:
+        print(f"- {texte}")
+
+ 
+def affichage_journal_de_bord():
+    global journal
+    
+
+    '''
+    lors de l'ouverture du journalm de bord
+    affichage d'une page avec dedans l'affichage des actions
+    
+    '''
+    
+    long = len(journal)+2
+    Journal = ctk.CTk()
+    Journal.geometry("500x"+str(long*100))
+    Journal.title("Journal de bord ")
+    Journal.configure(bg="Dark")
+    Affichage_journal = ctk.CTkCanvas(Journal,width=500, height=long*100 ,bg="#F5F5DC" )
+    Affichage_journal.pack()
+    titre  = ctk.CTkLabel(Affichage_journal, text="ACTUALITEES",width=200, height=50, text_color = 'black',font = Titre )
+    titre.place(x=150,y=20)
+    conteur = 120
+    for elt in journal :
+        
+        print(str(elt[1]))
+        label  = ctk.CTkLabel(Affichage_journal, text=str(elt[1]),width=200, height=50, text_color = 'black', font = texte, wraplength = 450 )
+        label.place(x=50,y=conteur)
+        conteur+=100
+    Quitter = ctk.CTkButton(Affichage_journal, text = 'QUITTER', width=50,height=50,command=Journal.destroy)
+    Quitter.place(x=225,y=conteur) 
+
+    Journal.mainloop()
+
+def affichage_création_jardin(): 
+    global jeu,terre_image
+    x_place= 200
+    
+    for i in range (3):
+        y_place= 200
+        for e in range (3):
+            terre = ctk.CTkLabel(jeu,text = "", image = terre_image , height=80,width=80)
+            terre.place(x= x_place,y=y_place)
+            y_place+=100
+        x_place+=100
+
+
+
+
+
+def init_jauge():
+    # P, E, S, T, E, L
+    return [50, 50, 50, 50, 50, 50]
 
 # ======================
 # SYSTEME DE CHARGEMENT DES ACTIONS 
 # ======================
 
-liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter']
+liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
 
 def charger_types_plantes():
     """
@@ -68,7 +203,7 @@ def charger_types_plantes():
 # Charger les types de plantes au démarrage
 types_plantes_disponibles = charger_types_plantes()
 
-def réalisé_actions(nb):
+def realise_actions(nb):
     """
     Réalise une action selon sa valeur.
     
@@ -87,6 +222,8 @@ def réalisé_actions(nb):
     
     if nb == 0:  # fin
         print("Tour terminé")
+
+        fin_de_tour()
 
         
     elif nb == 1:  # planter
@@ -185,139 +322,53 @@ def réalisé_actions(nb):
             print(f"✓ {plantes_recoltées} plante(s) récoltée(s)")
         else:
             print("Aucune plante mûre à récolter")
+
+    # actualisation 
+    afficher_jardin ()
+
+
+# ======================
+# CHOIX D'UNE ACTION
+# ======================
+
+def selectionner_action(numero):
+    """Cette fonction est appelée quand on clique sur un bouton de choix"""
+    global  peut_faire_action,Action_joueur,nb_action_actuel
+    if peut_faire_action :
+        Action_joueur.append(numero)
+        nb_action_actuel -=1
+        realise_actions(numero)
+        if nb_action_actuel <=0 :
+            realise_actions(0)
+
+        
+
+def choix_action_joueur():
+    global jeu
     
-# ======================
-# AFFICHAGE 
-# ======================
-
-
-### initialisation de la fenetre graphique ###
-Mafenetre = ctk.CTk()
-Mafenetre.geometry("700x700")
-Mafenetre.title("Le Jardin")
-Mafenetre.configure(bg="Dark")
-
-
-
-### importation des images ###
-
-
-journal_de_bord_image = ctk.CTkImage(light_image=Image.open("asset/journal_de_bord.png"),
-                                  dark_image=Image.open("asset/journal_de_bord.png"),
-                                  size=(70, 70))
-
-mascotte = ctk.CTkImage(light_image=Image.open("asset/mascotte.png"),
-                                  dark_image=Image.open("asset/mascotte.png"),
-                                  size=(130, 200))
-
-terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/Terre.png"),
-                                  dark_image=Image.open("asset/fleur/Terre.png"),
-                                  size=(80, 80))
-
-### Création des Canvas ### 
-jeu = ctk.CTkCanvas(Mafenetre, width=700, height=700 ,bg="#8DD618")
-jeu.pack()
-
-### Police custom tkinet ###
-Titre = ctk.CTkFont(family="Arial", size=30, weight="bold")
-texte = ctk.CTkFont(family="Times New Roman", size=20, weight="normal")
-
-
-
-def affichage():
-    '''
-    permet la création de l'interface graphique avec tkinter 
-    '''
-    global jeu 
-    button_journal = ctk.CTkButton(jeu, 
-                                   text="", 
-                                   command=affichage_journal_de_bord,
-                                    image=journal_de_bord_image,
-                                    corner_radius=50,
-                                    width=70, height=70,
-                                    fg_color="transparent",
-                                     )
-    button_journal.place(x=550, y=600)
-    jardinier = ctk.CTkLabel(jeu,image=mascotte, text="")
-    jardinier.place(x=10,y=480)
-
-
+    
    
-def affichage_journal_de_bord_print(liste_evenements):
-    print("Journal de bord :")
-    for cat, texte in liste_evenements:
-        print(f"- {texte}")
+    posX =50
+    j=1
+    p=450
 
- 
-def affichage_journal_de_bord():
-    global journal
-    
-
-    '''
-    lors de l'ouverture du journalm de bord
-    affichage d'une page avec dedans l'affichage des actions
-    
-    '''
-    
-    long = len(journal)+2
-    Journal = ctk.CTk()
-    Journal.geometry("500x"+str(long*100))
-    Journal.title("Journal de bord ")
-    Journal.configure(bg="Dark")
-    Affichage_journal = ctk.CTkCanvas(Journal,width=500, height=long*100 ,bg="#F5F5DC" )
-    Affichage_journal.pack()
-    titre  = ctk.CTkLabel(Affichage_journal, text="ACTUALITEES",width=200, height=50, text_color = 'black',font = Titre )
-    titre.place(x=150,y=20)
-    conteur = 120
-    for elt in journal :
+    for i in range(1, len(liste_action_possible)):
+     
         
-        print(str(elt[1]))
-        label  = ctk.CTkLabel(Affichage_journal, text=str(elt[1]),width=200, height=50, text_color = 'black', font = texte, wraplength = 450 )
-        label.place(x=50,y=conteur)
-        conteur+=100
-    Quitter = ctk.CTkButton(Affichage_journal, text = 'QUITTER', width=50,height=50,command=Journal.destroy)
-    Quitter.place(x=225,y=conteur) 
+        posY = p - ((i-j) ) * 50
+        if posY < 150  :
+            posX = 550 
+            p=550
+            j=i
 
-    Journal.mainloop()
-
-def affichage_création_jardin(): 
-    global jeu,terre_image
-    x_place= 200
-    
-    for i in range (3):
-        y_place= 200
-        for e in range (3):
-            terre = ctk.CTkLabel(jeu,text = "", image = terre_image , height=80,width=80)
-            terre.place(x= x_place,y=y_place)
-            y_place+=100
-        x_place+=100
-
-def afficher_jardin ():
-    global jeu,mon_jardin 
-    affichage_création_jardin()
-    ligne = 0
-    colonne =0
-    for elt in mon_jardin.jardin:
-        for el in elt :
-            if el == None :
-                continue
-            else : 
-                
-                chemin = "asset/fleur/"+str(el.type)+str(el.niveau)+".png"
-                image_plante = ctk.CTkImage(light_image=Image.open(chemin),
-                                    dark_image=Image.open(chemin),
-                                    size=(80, 80))
-                plante = ctk.CTkLabel(jeu,text = "", image = image_plante , height=80,width=80)
-                plante.place(x=200+(100*colonne),y=200+(100*ligne))
-            colonne+=1
         
-        ligne +=1
-
-
-
-def init_jauge():
-    # P, E, S, T, E, L
-    return [50, 50, 50, 50, 50, 50]
+      
+        btn = ctk.CTkButton(jeu, text=liste_action_possible[i], 
+                             command=lambda n=i: selectionner_action(n), 
+                             width=50, height=30, fg_color="blue")
+        btn.place(x=posX, y=posY)
+        
+    
 
 # ======================
 # choix d'une case 
@@ -355,6 +406,7 @@ def choix_case():
                              width=80, height=80, fg_color="brown")
         btn.place(x=posX, y=posY)
         boutons_selection.append(btn)
+
 
 
 # ======================
@@ -406,27 +458,14 @@ def choix_evenement_exterieur(nb_evenements):
     """
     liste = []
     for _ in range (nb_evenements):
-        liste.append(randint(13, nombre_actuialité))
+        liste.append(randint(10, nombre_actuialité-1))
     return Charger_Actualité(liste)
 
 
 # ======================
-# ACTIONS & CONSEQUENCES
+#  CONSEQUENCES/evenements
 # ======================
 
-
-        
-
-def afficher_menu_actions(actions):
-    print("\nActions disponibles :")
-    for i, data in enumerate(actions.values(), start=1):
-        print(f"{i} - {data['texte']}")
-    print("0 - Terminer le tour")
-
-def choisir_action(actions):
-    """permet de savoir quelle action le joueur a choisie parmis celles proposées 
-    et la realise lk'action stocker dfans le fichier action 
-    """
 
 def charger_consequences_evenements_pestel(fichier):
     """
@@ -477,45 +516,7 @@ def charger_consequences_evenements_pestel(fichier):
 
 EVENEMENTS_PESTEL = charger_consequences_evenements_pestel("consequences_evenement.txt")   
 
-#______________________________________________________________
-
-def traiter_actualités(PESTEL, actions_joueur, actualités):
-    """
-    Traite les actualités en fonction des actions du joueur.
     
-    Paramètres:
-    -----------
-    PESTEL : list
-        Les jauges PESTEL [P, E, S, T, En, L]
-    actions_joueur : list
-        Liste des numéros d'actions effectuées par le joueur
-    actualités : list
-        Liste des actualités [(indices_pestel, texte, action_demandée), ...]
-    
-    Retour:
-    -------
-    PESTEL : list
-        Les jauges mises à jour
-    """
-    
-    # Vérifier pour chaque actualité si l'action demandée a été réalisée
-    for indices_pestel, texte, action_demandée in actualités:
-        
-        if action_demandée in actions_joueur:
-            # L'action demandée a été réalisée : augmenter les jauges
-            for idx in indices_pestel:
-                PESTEL[idx] = min(100, PESTEL[idx] + 10)
-            print(f"✓ Action correcte pour: {texte}")
-        else:
-            # L'action n'a pas été réalisée : diminuer les jauges
-            for idx in indices_pestel:
-                PESTEL[idx] = max(0, PESTEL[idx] - 15)
-            print(f"✗ Action manquante pour: {texte}")
-    
-    # Borne les valeurs entre 0 et 100
-    PESTEL = [max(0, min(100, val)) for val in PESTEL]
-    
-    return PESTEL
 
 
 def modifie_jauge(PESTEL, actions_joueur, actualités):
@@ -537,7 +538,24 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
     PESTEL : list
         Les jauges mises à jour
     """
-    return traiter_actualités(PESTEL, actions_joueur, actualités)
+     # Vérifier pour chaque actualité si l'action demandée a été réalisée
+    for indices_pestel, texte, action_demandée in actualités:
+        
+        if action_demandée in actions_joueur:
+            # L'action demandée a été réalisée : augmenter les jauges
+            for idx in indices_pestel:
+                PESTEL[idx] = min(100, PESTEL[idx] + 10)
+            print(f"✓ Action correcte pour: {texte}")
+        else:
+            # L'action n'a pas été réalisée : diminuer les jauges
+            for idx in indices_pestel:
+                PESTEL[idx] = max(0, PESTEL[idx] - 15)
+            print(f"✗ Action manquante pour: {texte}")
+    
+    # Borne les valeurs entre 0 et 100
+    PESTEL = [max(0, min(100, val)) for val in PESTEL]
+
+    return PESTEL
     
 
 def consequence_evenement(PESTEL):
@@ -563,7 +581,8 @@ def consequence_evenement(PESTEL):
 # ======================
 
 def fin_de_tour():
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur,PESTEL
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur,PESTEL,peut_faire_action
+    peut_faire_action = False
     print("Actions du joueur...")
     print(Action_joueur)
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
@@ -587,18 +606,11 @@ def fin_de_tour():
 
 
 def faire_actions_joueur() :
-    global nb_action_actuel,Action_joueur,liste_action_possible
+    global nb_action_actuel,Action_joueur,liste_action_possible,peut_faire_action
+
     print('A vous de jouer')
-    action = ""
-    while action != 'fin' and nb_action_actuel >0 :
-        nb = int(input(f'Vous avez {nb_action_actuel} actions, quelle action voulez-vous faire ? (entrez le numéro de l\'action ou "fin" pour terminer le tour) '))
-        action=liste_action_possible[nb]
-        print('vous avez choisi l\'action : ', action)
-        Action_joueur.append(nb)
-        if nb != 0:
-            nb_action_actuel -=1
-            réalisé_actions(action)
-    fin_de_tour()
+    peut_faire_action = True
+    
     ### action 
     ### Boutton fin de tour 
 def tour(): 
@@ -630,6 +642,9 @@ def jouer(tours):
     # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
 
+    affichage()
+        
+
     tour()
 
  
@@ -649,9 +664,8 @@ def jouer(tours):
 # ======================
 
 if __name__ == "__main__":
+    
     jouer(5)
 
 
-affichage()
-choix_case()
 Mafenetre.mainloop()
