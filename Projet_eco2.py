@@ -38,15 +38,13 @@ type_plante_accessible = ["colza","romarin","tomate"]
 fleur_can=None
 fleur_choisie=""
 Can_temp = None
-=======
+# =======
 evenements_différés = []
 nombre_insectes = 2
-multiplicateur_cout_action = 1
-action_gratuite = False
-modificateur_actions_social = 0
 liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
 actions_interdites = []
-liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
+liste_action_interdites_legal_bas = [3, 4]  
+messages_pestel_tour_suivant = []
 
 
 # ======================
@@ -176,6 +174,22 @@ def affichage_création_jardin():
         x_place+=100
 
 
+def afficher_messages_pestel(messages):
+    """
+    Affiche les messages PESTEL sur le canvas `jeu` au début du tour.
+    """
+    global jeu, texte
+
+    y_base = 50  # position verticale de départ
+    for i, msg in enumerate(messages):
+        label = ctk.CTkLabel(
+            jeu,
+            text=msg,
+            text_color="black",
+            font=texte,
+            wraplength=600  # texte à la ligne si trop long
+        )
+        label.place(x=50, y=y_base + i*30)
 
 
 
@@ -573,74 +587,48 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
     
 
 def consequence_evenement(PESTEL):
-    global journal, evenements_différés
-    global journal
+    """
+    Analyse les jauges PESTEL et prépare les messages de conséquences
+    pour le tour suivant.
+    """
+    global evenements_différés, messages_pestel_tour_suivant
 
     for i, valeur in enumerate(PESTEL):
 
         # =====================
         # CAS NÉGATIF
         # =====================
-        # ÉVÉNEMENT NÉGATIF
         if valeur <= seuil_bas:
             texte = EVENEMENTS_PESTEL[i]["negatif"]
-            journal.append((i, texte))
-            print(texte)
-            journal.append((i, texte))
+            messages_pestel_tour_suivant.append(texte)  # stocker pour le prochain tour
 
-            # ÉCONOMIQUE
-            if i == 1:
-                evenements_différés.append(economique_negatif)
-
-            # SOCIAL
-            elif i == 2:
-                evenements_différés.append(social_negatif_actions)
-
-            # TECHNOLOGIQUE
-            elif i == 3:
-                evenements_différés.append(arrivee_insectes)
-
-            # ENVIRONNEMENT
-            elif i == 4:
-                evenements_différés.append(degradation_ecologique)
-
-            # LÉGAL
-            elif i == 5:
-                evenements_différés.append(activer_legal_bas)
+            # Effets différés
+            if i == 0: evenements_différés.append(politique_negatif_requisition)
+            elif i == 1: evenements_différés.append(economique_negatif)
+            elif i == 2: evenements_différés.append(social_negatif_actions)
+            elif i == 3: evenements_différés.append(arrivee_insectes)
+            elif i == 4: evenements_différés.append(degradation_ecologique)
+            elif i == 5: evenements_différés.append(activer_legal_bas)
 
         # =====================
         # CAS POSITIF
         # =====================
-        # ÉVÉNEMENT POSITIF
         elif valeur >= seuil_haut:
             texte = EVENEMENTS_PESTEL[i]["positif"]
-            journal.append((i, texte))
-            print(texte)
+            messages_pestel_tour_suivant.append(texte)  # stocker pour le prochain tour
 
-            # ÉCONOMIQUE
-            if i == 1:
-                evenements_différés.append(economique_positif)
-
-            # SOCIAL
-            elif i == 2:
-                evenements_différés.append(social_positif_actions)
-
-            # TECHNOLOGIQUE
-            elif i == 3:
-                evenements_différés.append(protection_technologique)
-
-            # ENVIRONNEMENT
-            elif i == 4:
-                evenements_différés.append(croissance_ecologique)
-
-            # LÉGAL
-            elif i == 5:
-                evenements_différés.append(lever_legal)
+            if i == 0: evenements_différés.append(politique_positif_plante_gratuite)
+            elif i == 1: evenements_différés.append(economique_positif)
+            elif i == 2: evenements_différés.append(social_positif_actions)
+            elif i == 3: evenements_différés.append(protection_technologique)
+            elif i == 4: evenements_différés.append(croissance_ecologique)
+            elif i == 5: evenements_différés.append(lever_legal)
 
 
 # ======================
 # CONSEQUENCES DIFFÉRÉES
 # ======================
+
 def appliquer_evenements_différés():
     """
     Applique tous les effets différés stockés dans `evenements_différés`.
@@ -655,6 +643,49 @@ def appliquer_evenements_différés():
 
     # Vider la liste pour que les effets ne se répètent pas
     evenements_différés.clear()
+
+def politique_positif_plante_gratuite():
+    """
+    Effet politique positif :
+    - autorise UNE plantation gratuite au prochain tour
+    """
+    """
+    Plante automatiquement une plante sur la première case vide trouvée.
+    """
+    global mon_jardin
+
+    for i in range(mon_jardin.taille):
+        for j in range(mon_jardin.taille):
+            if mon_jardin.jardin[i][j] is None:
+                nouvelle_plante = cl.Plante(1, "Romarin") 
+                mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
+                print(f"🌱 Une plante gratuite a été plantée en ({i}, {j})")
+                return
+
+def politique_negatif_requisition():
+    """
+    Effet politique négatif :
+    - supprime jusqu'à 1 plante du jardin (au hasard)
+    """
+    global mon_jardin
+
+    positions_plantes = []
+
+    # Récupérer toutes les positions occupées
+    for i in range(mon_jardin.taille):
+        for j in range(mon_jardin.taille):
+            if mon_jardin.jardin[i][j] is not None:
+                positions_plantes.append((i, j))
+
+    if not positions_plantes:
+        return
+
+    shuffle(positions_plantes)
+
+    # Supprimer jusqu'à 1 plantes
+    for pos in positions_plantes[:1]:
+        mon_jardin.jardin[pos[0]][pos[1]] = None
+        print(f"⚠️ Une plante a été réquisitionnée en {pos}")
 
 def arrivee_insectes():
     """
@@ -741,39 +772,64 @@ def degradation_ecologique():
 def economique_positif():
     """
     Effet économique positif :
-    - rend la première action non-fin du prochain tour gratuite
-    - multiplicateur normal pour les autres actions
+    - plante automatiquement une plante gratuite sur une case vide
     """
-    global action_gratuite, multiplicateur_cout_action
-    action_gratuite = True
-    multiplicateur_cout_action = 1
+    global mon_jardin
+
+    for i in range(mon_jardin.taille):
+        for j in range(mon_jardin.taille):
+            if mon_jardin.jardin[i][j] is None:
+                nouvelle_plante = cl.Plante("tomate")
+                mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
+                print("🌱 Une plante gratuite a été ajoutée grâce à la reprise économique")
+                return
+
 
 def economique_negatif():
     """
-    Effet économique négatif :
-    - double le coût en actions de toutes les actions non-fin
-    - aucune action gratuite
+    Inflation :
+    - interdit l'action planter
     """
-    global multiplicateur_cout_action, action_gratuite
-    multiplicateur_cout_action = 2
-    action_gratuite = False
+    global actions_interdites
+
+    if 1 not in actions_interdites:  
+        actions_interdites.append(1)
 
 def social_positif_actions():
     """
     Effet social positif :
-    - augmente le nombre d'actions disponibles au prochain tour de +1
+    - l’entraide des voisins améliore la qualité des plantes fragiles
     """
-    global modificateur_actions_social
-    modificateur_actions_social += 1
+    global mon_jardin
+    for i in range(mon_jardin.taille):
+        for j in range(mon_jardin.taille):
+            plante = mon_jardin.jardin[i][j]
+            if plante and plante.qualité < 2:
+                plante.qualité += 1
+                print(f" Plante en ({i}, {j}) renforcée grâce à l’entraide des voisins")
+
 
 def social_negatif_actions():
     """
     Effet social négatif :
-    - réduit le nombre d'actions disponibles au prochain tour de -1
-    - minimum 1 action par tour
+    - un changement de mode provoque la destruction d'une plante aléatoire
     """
-    global modificateur_actions_social
-    modificateur_actions_social -= 1
+    global mon_jardin
+    from random import shuffle
+
+    # Récupérer toutes les positions occupées
+    positions = [(i, j) for i in range(mon_jardin.taille)
+                          for j in range(mon_jardin.taille)
+                          if mon_jardin.jardin[i][j] is not None]
+    if not positions:
+        return  # aucune plante à détruire
+
+    # Mélanger et supprimer une plante
+    shuffle(positions)
+    i, j = positions[0]
+    mon_jardin.jardin[i][j] = None
+    print(f"Une plante a été détruite en ({i},{j}) à cause du changement de mode")
+
 
 def activer_legal_bas():
     """
@@ -830,18 +886,28 @@ def faire_actions_joueur() :
     
     ### action 
     ### Boutton fin de tour 
-def tour(): 
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur
+def tour():
+    global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, Action_joueur, messages_pestel_tour_suivant
+
     print(f"\n=== TOUR {nb_tours_actuel} ===")
-    
-    journal = choix_evenement_exterieur( 3)
+
+    # Choisir les événements externes
+    journal = choix_evenement_exterieur(3)
+
+    if messages_pestel_tour_suivant:
+        afficher_messages_pestel(messages_pestel_tour_suivant)
+        messages_pestel_tour_suivant.clear()
+        
+    # Réinitialisation des actions pour ce tour
     nb_action_actuel = nb_action
     Action_joueur = []
 
-    # mettre un message comme quoi le journal de bord a ete mis a jour 
-
+    # Affichage du jardin
     afficher_jardin()
+    
+    # Début du tour pour le joueur
     faire_actions_joueur()
+
 
 
 def jouer(tours):

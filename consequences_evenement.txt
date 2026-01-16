@@ -1,12 +1,12 @@
 model
-[0],"+","Gestion politique efficace : des décisions favorables soutiennent votre activité";
-[0],"-","Mauvaise gestion politique : des décisions pénalisent le développement du jardin";
+[0],"+","Le gouvernement vous soutient vous débloquer de nouvelles subventions avec  une plante gratuite.";
+[0],"-","Instabilité politique : les autorités réquisitionnent une partie de votre production : suppression d'une plante du jardin.";
 
-[1],"+","Gestion économique maîtrisée : les ressources sont utilisées de manière optimale";
-[1],"-","Mauvaise gestion économique : les coûts augmentent et freinent vos actions";
+[1],"+","Reprise économique : des subventions agricoles permettent de planter une culture gratuitement.";
+[1],"-","Mauvaise gestion économique, il y a une inflation, il devient impossible de planter de nouvelles plantes.";
 
-[2],"+","Gestion sociale positive : l’intérêt pour le jardinage renforce vos pratiques";
-[2],"-","Gestion sociale défaillante : le manque d’engagement impacte le soin des plantes";
+[2],"+","Gestion sociale positive : les voisins viennent donner un coup de main : vos plantes fragiles sont mieux soignées.";
+[2],"-","Gestion sociale défaillante : un changement de mode fait que certaines plantes sont négligées et détruites";
 
 [3],"+","Gestion technologique performante : les outils améliorent la protection des cultures";
 [3],"-","Vous ne protégez pas vos plantes : des insectes arrivent sur vos plantes";
@@ -14,5 +14,5 @@ model
 [4],"+","Gestion écologique responsable : l’environnement favorise la croissance des plantes";
 [4],"-","Gestion écologique négligée : les conditions naturelles se dégradent";
 
-[5],"+","Gestion légale rigoureuse : le respect des normes valorise vos cultures";
-[5],"-","Gestion légale défaillante : des contraintes réglementaires compliquent la gestion";
+[5],"+","Gestion légale rigoureuse : assouplissement des normes, vous pouvez intervenir plus librement sur vos plantes.";
+[5],"-","Gestion légale défaillante : des règles strictes limitent vos actions, vous ne pourrez plus soigner vos plantes et utiliser d'insecticides";
