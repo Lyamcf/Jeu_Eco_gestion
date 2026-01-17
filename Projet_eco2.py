@@ -33,13 +33,14 @@ seuil_bas = 20
 seuil_haut = 80
 peut_faire_action = False
 mon_jardin = None
-type_plante = ["colza","romarin","tomate","orchide"]
-type_plante_accessible = ["colza","romarin","tomate"]
+type_plante = ["colza","romarin","tomate","orchide","fraise","coquelicot","vanille","plante_médicinale","tournesol"]
+type_plante_accessible = ["colza","romarin","tomate","orchide","fraise","coquelicot","vanille","plante_médicinale","tournesol"]
 fleur_can=None
 fleur_choisie=""
 Can_temp = None
 #=======
 evenements_différés = []
+messages_pestel_tour_suivant = []#----------------------------------ffff---------------------
 nombre_insectes = 2
 multiplicateur_cout_action = 1
 action_gratuite = False
@@ -278,11 +279,11 @@ def choix_fleur():
     fleur_can.place(x=0,y=0)
 
     for i in range(0, len(type_plante_accessible)):
-     
-        posX = 400
-        posY = 200 + ((i-1) ) * 100
-       
-
+        #position du bouton plante
+        colonne = i % 3
+        ligne = i // 3
+        posX = 150 + (colonne * 150)
+        posY = 150 + (ligne * 120)
         
       
         btn = ctk.CTkButton(fleur_can, text=type_plante_accessible[i], 
