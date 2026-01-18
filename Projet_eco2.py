@@ -1,5 +1,6 @@
 from random import*
 from PIL import Image, ImageTk
+from accueil import afficher_page_accueil
 import classe as cl
 import customtkinter as ctk
 
@@ -11,8 +12,6 @@ pip3 install bibliotheque/darkdetect-0.8.0-py3-none-any.whl
 pip3 install bibliotheque/customtkinter-5.2.2-py3-none-any.whl
 pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 """
-
-
 
 # ======================
 # VARIABLE GLOBALE
@@ -48,7 +47,7 @@ modificateur_actions_social = 0
 liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
 actions_interdites = []
 liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
-
+label_tour = None
 
 # ======================
 # AFFICHAGE 
@@ -110,7 +109,7 @@ def affichage():
     '''
     permet la création de l'interface graphique avec tkinter 
     '''
-    global jeu 
+    global jeu, label_tour
     button_journal = ctk.CTkButton(jeu, 
                                    text="", 
                                    command=affichage_journal_de_bord,
@@ -123,6 +122,14 @@ def affichage():
     jardinier = ctk.CTkLabel(jeu,image=mascotte, text="")
     jardinier.place(x=10,y=480)
     afficher_jardin ()
+    label_tour = ctk.CTkLabel(jeu, 
+                              text=f"Tour : {nb_tours_actuel} / {nb_tours}", 
+                              font=("Arial", 20, "bold"),
+                              text_color="white",
+                              fg_color="#333333",
+                              corner_radius=8,
+                              width=120, height=40)
+    label_tour.place(x=20, y=20)
     choix_action_joueur()
 
 
@@ -134,33 +141,64 @@ def affichage_journal_de_bord_print(liste_evenements):
 
  
 def affichage_journal_de_bord():
-    global journal
+    global journal, nb_tours_actuel
     
-
-    '''
-    lors de l'ouverture du journalm de bord
-    affichage d'une page avec dedans l'affichage des actions
-    
-    '''
-    
-    long = len(journal)+2
+    # Création de la fenêtre du journal
     Journal = ctk.CTk()
-    Journal.geometry("500x"+str(long*100))
-    Journal.title("Journal de bord ")
+    Journal.geometry("550x600")
+    Journal.title("Journal de bord")
     Journal.configure(bg="Dark")
-    Affichage_journal = ctk.CTkCanvas(Journal,width=500, height=long*100 ,bg="#F5F5DC" )
-    Affichage_journal.pack()
-    titre  = ctk.CTkLabel(Affichage_journal, text="ACTUALITEES",width=200, height=50, text_color = 'black',font = Titre )
-    titre.place(x=150,y=20)
-    conteur = 120
-    for elt in journal :
-        
-        print(str(elt[1]))
-        label  = ctk.CTkLabel(Affichage_journal, text=str(elt[1]),width=200, height=50, text_color = 'black', font = texte, wraplength = 450 )
-        label.place(x=50,y=conteur)
-        conteur+=100
-    Quitter = ctk.CTkButton(Affichage_journal, text = 'QUITTER', width=50,height=50,command=Journal.destroy)
-    Quitter.place(x=225,y=conteur) 
+
+    # Utilisation d'un cadre défilant (ScrollableFrame) pour gérer beaucoup de messages
+    # La couleur #F5F5DC correspond à votre ancien Canvas (Beige)
+    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color="#F5F5DC")
+    frame_contenu.pack(pady=20, padx=10, fill="both", expand=True)
+
+    # --- SECTION 1 : ACTUALITÉS DU TOUR ---
+    label_titre_actu = ctk.CTkLabel(frame_contenu, text="ACTUALITÉS", 
+                                    text_color="black", font=Titre)
+    label_titre_actu.pack(pady=(10, 20))
+
+    # Affichage des actualités (celles qui n'ont pas le tag [BILAN])
+    for elt in journal:
+        texte_brut = str(elt[1])
+        if "[BILAN]" not in texte_brut:
+            lbl = ctk.CTkLabel(frame_contenu, text=f"• {texte_brut}", 
+                               text_color="black", font=texte, 
+                               wraplength=450, justify="left")
+            lbl.pack(pady=5, padx=20, anchor="w")
+
+    # Séparateur visuel
+    ctk.CTkLabel(frame_contenu, text="_______________________________________", 
+                 text_color="gray").pack(pady=20)
+
+    # --- SECTION 2 : BILAN DU TOUR PRÉCÉDENT ---
+    if nb_tours_actuel > 0:
+        label_titre_bilan = ctk.CTkLabel(frame_contenu, text="BILAN DU TOUR PRÉCÉDENT", 
+                                        text_color="#2C3E50", font=("Arial", 22, "bold"))
+        label_titre_bilan.pack(pady=(0, 20))
+
+        bilan_trouve = False
+        for elt in journal:
+            texte_brut = str(elt[1])
+            if "[BILAN]" in texte_brut:
+                bilan_trouve = True
+                # On nettoie le texte pour enlever le tag technique avant l'affichage
+                affichage_propre = texte_brut.replace("[BILAN] ", "")
+                
+                lbl_bilan = ctk.CTkLabel(frame_contenu, text=affichage_propre, 
+                                        text_color="blue", font=texte, 
+                                        wraplength=450, justify="left")
+                lbl_bilan.pack(pady=5, padx=20, anchor="w")
+
+        if not bilan_trouve:
+            ctk.CTkLabel(frame_contenu, text="Rien à signaler au tour précédent.", 
+                        text_color="green", font=texte).pack(pady=10)
+
+    # Bouton pour fermer la fenêtre
+    btn_quitter = ctk.CTkButton(Journal, text='QUITTER', width=100, height=40, 
+                                command=Journal.destroy)
+    btn_quitter.pack(pady=15)
 
     Journal.mainloop()
 
@@ -177,23 +215,40 @@ def affichage_création_jardin():
         x_place+=100
 
 
-def afficher_messages_pestel(messages):
-    """
-    Affiche les messages PESTEL sur le canvas `jeu` au début du tour.
-    """
-    global jeu, texte
+def afficher_messages_pestel(liste_messages):
+    if not liste_messages:
+        return
 
-    y_base = 50  # position verticale de départ
-    for i, msg in enumerate(messages):
-        label = ctk.CTkLabel(
-            jeu,
-            text=msg,
-            text_color="black",
-            font=texte,
-            wraplength=600  # texte à la ligne si trop long
-        )
-        label.place(x=50, y=y_base + i*30)
+    # Création du bandeau sans arrondi (corner_radius=0)
+    # Placé à x=20, y=70 pour être aligné sous le compteur de tours
+    notif = ctk.CTkFrame(
+        Mafenetre, 
+        fg_color="#2C3E50", 
+        corner_radius=0  
+    )
+    notif.place(x=20, y=70)
 
+    label_notif = ctk.CTkLabel(
+        notif, 
+        text="🔔 BILAN : Consultez le journal de bord", 
+        font=("Arial", 12, "bold"), 
+        text_color="#F1C40F", 
+        padx=12, 
+        pady=8
+    )
+    label_notif.pack(side="left")
+
+    btn_close = ctk.CTkButton(
+        notif, 
+        text="✕", 
+        width=25, 
+        height=25, 
+        fg_color="transparent", 
+        hover_color="#E74C3C", 
+        corner_radius=0, 
+        command=notif.destroy
+    )
+    btn_close.pack(side="right", padx=5)
 
 def init_jauge():
     # P, E, S, T, E, L
@@ -614,20 +669,22 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
 def consequence_evenement(PESTEL):
     """
     Analyse les jauges PESTEL et prépare les messages de conséquences
-    pour le tour suivant.
+    pour le début du tour suivant.
     """
     global evenements_différés, messages_pestel_tour_suivant
 
     for i, valeur in enumerate(PESTEL):
+        nom_jauge = ETIQUETTES_PESTEL[i]
 
         # =====================
-        # CAS NÉGATIF
+        # CAS NÉGATIF (Seuil Bas)
         # =====================
         if valeur <= seuil_bas:
-            texte = EVENEMENTS_PESTEL[i]["negatif"]
-            messages_pestel_tour_suivant.append(texte)  # stocker pour le prochain tour
+            if EVENEMENTS_PESTEL[i]["negatif"]:
+                texte = EVENEMENTS_PESTEL[i]["negatif"]
+                messages_pestel_tour_suivant.append(f"⚠️ {texte}")
 
-            # Effets différés
+            # Programmation des effets techniques pour le tour suivant
             if i == 0: evenements_différés.append(politique_negatif_requisition)
             elif i == 1: evenements_différés.append(economique_negatif)
             elif i == 2: evenements_différés.append(social_negatif_actions)
@@ -636,11 +693,12 @@ def consequence_evenement(PESTEL):
             elif i == 5: evenements_différés.append(activer_legal_bas)
 
         # =====================
-        # CAS POSITIF
+        # CAS POSITIF (Seuil Haut)
         # =====================
         elif valeur >= seuil_haut:
-            texte = EVENEMENTS_PESTEL[i]["positif"]
-            messages_pestel_tour_suivant.append(texte)  # stocker pour le prochain tour
+            if EVENEMENTS_PESTEL[i]["positif"]:
+                texte = EVENEMENTS_PESTEL[i]["positif"]
+                messages_pestel_tour_suivant.append(f"🌟 {texte}")
 
             if i == 0: evenements_différés.append(politique_positif_plante_gratuite)
             elif i == 1: evenements_différés.append(economique_positif)
@@ -648,7 +706,6 @@ def consequence_evenement(PESTEL):
             elif i == 3: evenements_différés.append(protection_technologique)
             elif i == 4: evenements_différés.append(croissance_ecologique)
             elif i == 5: evenements_différés.append(lever_legal)
-
 
 # ======================
 # CONSEQUENCES DIFFÉRÉES
@@ -880,29 +937,26 @@ def lever_legal():
 # ======================
 
 def fin_de_tour():
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur,PESTEL,peut_faire_action
+    global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action
     peut_faire_action = False
-    print("Actions du joueur...")
-    print(Action_joueur)
+    
+    # 1. Calcul de l'impact des actions sur les jauges
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
+    
+    # 2. Analyse des conséquences (remplit la variable globale de messages)
     consequence_evenement(PESTEL)
-    ### actualisé les jauges pestel 
-    print(
-    f"Jauges PESTEL : "
-    f"P={PESTEL[0]} E={PESTEL[1]} S={PESTEL[2]} "
-    f"T={PESTEL[3]} En={PESTEL[4]} L={PESTEL[5]}"
-    )
-
-    #### EVENEMENT
-
-    #### Prochain tour #### 
-    nb_tours_actuel +1
-    if nb_tours == nb_tours_actuel :
-        ###fin 
-        print("\n=== FIN DU JEU ===")
-
-
-
+    
+    # 3. Incrémentation du compteur de tours
+    nb_tours_actuel += 1 
+    
+    if nb_tours_actuel < nb_tours:
+        # Petit délai visuel avant de lancer le tour suivant
+        jeu.after(1500, tour) 
+    else:
+        # Affichage écran de fin
+        fin_overlay = ctk.CTkFrame(jeu, fg_color="black", width=400, height=200)
+        fin_overlay.place(relx=0.5, rely=0.5, anchor="center")
+        ctk.CTkLabel(fin_overlay, text="FIN DE LA PARTIE", font=Titre, text_color="white").pack(expand=True)
 
 def faire_actions_joueur() :
     global nb_action_actuel,Action_joueur,liste_action_possible,peut_faire_action
@@ -910,32 +964,48 @@ def faire_actions_joueur() :
     print('A vous de jouer')
     peut_faire_action = True
     
-    ### action 
-    ### Boutton fin de tour 
+    
 def tour(): 
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,nb_action_actuel,nb_action,Action_joueur
+    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour
+    
+    if label_tour is not None:
+        label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
+    # Rafraîchir l'affichage du jardin (terre et plantes)
+    afficher_jardin()
+    
+    # Affichage console pour le debug
     print(f"\n=== TOUR {nb_tours_actuel} ===")
     
-    journal = choix_evenement_exterieur( 3)
+    # 1. On génère les nouvelles actualités du tour
+    journal = choix_evenement_exterieur(3)
 
-    if messages_pestel_tour_suivant:
-        afficher_messages_pestel(messages_pestel_tour_suivant)
-        messages_pestel_tour_suivant.clear()
-        appliquer_evenements_différés()
+    if nb_tours_actuel > 0:
+        if messages_pestel_tour_suivant:
+            # On transfère les messages dans le journal
+            for msg in messages_pestel_tour_suivant:
+                journal.append(([ ], f"[BILAN] {msg}", 0))
+            
+            # Affichage de l'alerte visuelle
+            afficher_messages_pestel(messages_pestel_tour_suivant)
+            
+            # Application des effets techniques
+            appliquer_evenements_différés()
+            
+            # On vide pour le tour suivant
+            messages_pestel_tour_suivant = []
 
+    # 3. Préparation des actions du joueur
+    global nb_action_actuel, Action_joueur
     nb_action_actuel = nb_action
     Action_joueur = []
 
-    # mettre un message comme quoi le journal de bord a ete mis a jour 
-
-    afficher_jardin()
+    # Autorise les clics sur les boutons d'actions
     faire_actions_joueur()
 
-
-def jouer(tours):
+def jouer():
     global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL
     nb_tours_actuel = 0 
-    nb_tours = tours
+    nb_tours = 12
     PESTEL = init_jauge()
 
     # Création du jardin
@@ -970,7 +1040,7 @@ def jouer(tours):
 
 if __name__ == "__main__":
     
-    jouer(5)
+    afficher_page_accueil(Mafenetre, jouer)
 
 
 Mafenetre.mainloop()
