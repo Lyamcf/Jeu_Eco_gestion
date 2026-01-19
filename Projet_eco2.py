@@ -364,10 +364,12 @@ def choix_fleur():
 def recolter_fleur_continuer(nb) : 
     global mon_jardin
     if mon_jardin.jardin[nb//3][(nb - 1) % 3] == None or (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
+
         choix_case(recolter_fleur_continuer)
         erreur = ctk.CTkLabel(Can_temp, text="Invalide", text_color="white", fg_color="red")
         erreur.place(x=300, y=150)
         jeu.after(1000, erreur.destroy)
+
     else :
         mon_jardin.recolter((nb//3,(nb - 1) % 3))
         affichage_ajout_plante = ctk.CTkLabel(jeu, text="✓ Plante récoltée", text_color="white", fg_color="green")
@@ -983,15 +985,14 @@ def lever_legal():
 def fin_de_tour():
     global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action
     peut_faire_action = False
-    
+
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
-    
     consequence_evenement(PESTEL)
-    
     nb_tours_actuel += 1 
     
     if nb_tours_actuel < nb_tours:
-        jeu.after(1500, tour) 
+        jeu.after(1500, tour)
+
     else:
         fin_overlay = ctk.CTkFrame(jeu, fg_color="black", width=400, height=200)
         fin_overlay.place(relx=0.5, rely=0.5, anchor="center")
@@ -1009,31 +1010,26 @@ def tour():
     
     if label_tour is not None:
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
-
     afficher_jardin()
-    
     print(f"\n=== TOUR {nb_tours_actuel} ===")
     
     journal = choix_evenement_exterieur(3)
 
     if nb_tours_actuel > 0:
         if messages_pestel_tour_suivant:
-
             for msg in messages_pestel_tour_suivant:
                 journal.append(([ ], f"[BILAN] {msg}", 0))
             
             afficher_messages_pestel(messages_pestel_tour_suivant)
             
             appliquer_evenements_différés()
-            
+        
             messages_pestel_tour_suivant = []
 
-    
     nb_action_actuel = nb_action
     if label_action is not None:
         label_action.configure(text=f"Action : {nb_action_actuel} / {nb_action}")
     Action_joueur = []
-
     faire_actions_joueur()
 
 def jouer():

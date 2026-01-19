@@ -7,38 +7,6 @@ e 4
 l 5 
 
 model: [pestel],"phrase",[action attendu];
-[0],"Les récentes élections législative créer beaucoup de mouvement dans la foule",[0];
-[0],"Mise en place de nouvelles barrières douanières à l'importation.",[0];
-[0],"Subventions de l'État pour les initiatives de transition énergétique.",[1];
-[0],"Des tension politique avec le pays voisin les chaine d'approvisionnement sont ralenti",[0];
-[1],"Hausse significative du taux d'inflation.",[0];
-[1],"hausse du taux de chômage",[0];
-[1],"Baisse du taux de chômage stimulant la consommation.",[1];
-[5],"Renforcement des normes d'hygiène et de sécurité sanitaire (HACCP, etc.).",[3];
-[5],"Modifications des normes d'étiquetage des produits alimentaires.",[3];
-[5],"Évolutions du droit du travail concernant les contrats précaires.",[3];
-[0,4],"Durcissement des réglementations sur l'empreinte carbone et les émissions de CO2.",[0];
-[2],"Apres la diffusion d'un documentaire, la population réclame du Bio",[1];
-[0],"Le gouvernement vote une subvention exceptionnelle pour les espaces verts urbains.",[1];
-[0],"Tensions diplomatiques bloquant l'importation de semences exotiques.",[0];
-[1],"L'inflation fait exploser le coût des matières premières (engrais, outils).",[3];
-[1],"La baisse du pouvoir d'achat réduit la fréquentation des visiteurs payants.",[0];
-[1],"Le coût de l'eau potable a augmenté de 15% ce trimestre.",[2];
-[2],"La tendance du 'Do It Yourself' pousse les gens à créer leur propre potager.",[1];
-[2],"Les riverains se plaignent du bruit des tondeuses le matin.",[0];
-[2],"Un reportage télévisé met à la mode les jardins japonais zen.",[1];
-[3],"Invention d'un robot autonome capable d'éliminer les mauvaises herbes sans produits.",[3];
-[3],"Une nouvelle application permet aux clients d'identifier les plantes avec leur téléphone.",[0];
-[3],"Panne généralisée du système d'arrosage automatisé suite à une cyberattaque.",[2];
-[4],"Une canicule précoce et intense grille les jeunes pousses.",[2];
-[4],"Invasion soudaine de parasites résistants aux traitements habituels.",[4];
-[4],"Des pluies torrentielles ont inondé les allées principales du jardin.",[3];
-[5],"Nouvelle loi interdisant totalement l'usage de pesticides de synthèse.",[3];
-[5],"Décret imposant la protection stricte d'une espèce d'oiseau nichant sur le terrain.",[3];
-[5],"Obligation légale de déclarer la provenance de chaque fleur vendue.",[0];
-[0],"L'État impose des quotas stricts sur la consommation d'eau pour les entreprises.",[2];
-[1],"Les assurances augmentent leurs tarifs suite aux catastrophes climatiques répétées.",[5];
-
 [0],"Le conseil régional annonce une réforme des aides agricoles favorisant surtout les grandes exploitations.",[9];
 [0],"La mairie cherche un prestataire local pour l'entretien écologique des espaces verts communaux.",[10];
 [0],"Un changement de majorité politique remet en question les subventions locales existantes.",[9];
