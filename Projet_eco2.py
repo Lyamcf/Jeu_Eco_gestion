@@ -8,7 +8,7 @@ import customtkinter as ctk
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install bibliotheque/darkdetect-0.8.0-py3-none-any.whl
-
+python -m pip install ./bibliotheque/packaging-25.0-py3-none-any.whl
 pip3 install bibliotheque/customtkinter-5.2.2-py3-none-any.whl
 pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 """
@@ -48,6 +48,7 @@ liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 're
 actions_interdites = []
 liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
 label_tour = None
+label_action=None
 
 # ======================
 # AFFICHAGE 
@@ -109,7 +110,7 @@ def affichage():
     '''
     permet la création de l'interface graphique avec tkinter 
     '''
-    global jeu, label_tour
+    global jeu, label_tour, label_action
     button_journal = ctk.CTkButton(jeu, 
                                    text="", 
                                    command=affichage_journal_de_bord,
@@ -130,6 +131,14 @@ def affichage():
                               corner_radius=8,
                               width=120, height=40)
     label_tour.place(x=20, y=20)
+    label_action = ctk.CTkLabel(jeu, 
+                              text=f"Action : {nb_action_actuel} / {nb_action}", 
+                              font=("Arial", 20, "bold"),
+                              text_color="white",
+                              fg_color="#333333",
+                              corner_radius=8,
+                              width=120, height=40)
+    label_action.place(x=550, y=20)
     choix_action_joueur()
 
 
@@ -168,12 +177,12 @@ def affichage_journal_de_bord():
                                wraplength=450, justify="left")
             lbl.pack(pady=5, padx=20, anchor="w")
 
-    # Séparateur visuel
-    ctk.CTkLabel(frame_contenu, text="_______________________________________", 
-                 text_color="gray").pack(pady=20)
-
     # --- SECTION 2 : BILAN DU TOUR PRÉCÉDENT ---
     if nb_tours_actuel > 0:
+        # Séparateur visuel
+        ctk.CTkLabel(frame_contenu, text="_______________________________________", 
+            text_color="gray").pack(pady=20)
+        
         label_titre_bilan = ctk.CTkLabel(frame_contenu, text="BILAN DU TOUR PRÉCÉDENT", 
                                         text_color="#2C3E50", font=("Arial", 22, "bold"))
         label_titre_bilan.pack(pady=(0, 20))
@@ -278,6 +287,7 @@ def choix_case(callback):
         else :
             # si on a annulé l'action
             nb_action_actuel +=1
+            update_label_action()
 
     for i in range(1, 10):
         posX = 200 + ((i-1) % 3) * 100
@@ -475,6 +485,7 @@ def selectionner_action(numero):
     if peut_faire_action :
         Action_joueur.append(numero)
         nb_action_actuel -=1
+        update_label_action()
         realise_actions(numero)
         if nb_action_actuel <=0 :
             
@@ -513,7 +524,11 @@ def choix_action_joueur():
     
     
         
-    
+def update_label_action():
+    if label_action is not None:
+        label_action.configure(
+            text=f"Action : {nb_action_actuel} / {nb_action}"
+        )    
 
 
 
@@ -966,10 +981,11 @@ def faire_actions_joueur() :
     
     
 def tour(): 
-    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour
+    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur
     
     if label_tour is not None:
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
+
     # Rafraîchir l'affichage du jardin (terre et plantes)
     afficher_jardin()
     
@@ -995,8 +1011,10 @@ def tour():
             messages_pestel_tour_suivant = []
 
     # 3. Préparation des actions du joueur
-    global nb_action_actuel, Action_joueur
+    
     nb_action_actuel = nb_action
+    if label_action is not None:
+        label_action.configure(text=f"Action : {nb_action_actuel} / {nb_action}")
     Action_joueur = []
 
     # Autorise les clics sur les boutons d'actions
