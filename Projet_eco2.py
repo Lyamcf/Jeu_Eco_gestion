@@ -39,15 +39,13 @@ fleur_choisie=""
 Can_temp = None
 #=======
 evenements_différés = []
-messages_pestel_tour_suivant = []#----------------------------------ffff---------------------
-nombre_insectes = 2
+messages_pestel_tour_suivant = []
 multiplicateur_cout_action = 1
 action_gratuite = False
 modificateur_actions_social = 0
 
 
 actions_interdites = []
-liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
 label_tour = None
 label_action = None
 label_message = None
@@ -160,19 +158,18 @@ def affichage_journal_de_bord():
     Journal = ctk.CTk()
     Journal.geometry("550x600")
     Journal.title("Journal de bord")
-    Journal.configure(bg="Dark")
+    Journal.configure(bg="White")
 
-    # Utilisation d'un cadre défilant (ScrollableFrame) pour gérer beaucoup de messages
-    # La couleur #F5F5DC correspond à votre ancien Canvas (Beige)
-    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color="transparent")
+   
+    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color = "white")
     frame_contenu.pack(pady=20, padx=10, fill="both", expand=True)
 
-    # --- SECTION 1 : ACTUALITÉS DU TOUR ---
+ 
     label_titre_actu = ctk.CTkLabel(frame_contenu, text="ACTUALITÉS", 
                                     text_color="black", font=Titre)
     label_titre_actu.pack(pady=(10, 20))
 
-    # Affichage des actualités (celles qui n'ont pas le tag [BILAN])
+  
     for elt in journal:
         texte_brut = str(elt[1])
         if "[BILAN]" not in texte_brut:
@@ -181,9 +178,9 @@ def affichage_journal_de_bord():
                                wraplength=450, justify="left")
             lbl.pack(pady=5, padx=20, anchor="w")
 
-    # --- SECTION 2 : BILAN DU TOUR PRÉCÉDENT ---
+   
     if nb_tours_actuel > 0:
-        # Séparateur visuel
+        
         ctk.CTkLabel(frame_contenu, text="_______________________________________", 
             text_color="gray").pack(pady=20)
         
@@ -196,7 +193,7 @@ def affichage_journal_de_bord():
             texte_brut = str(elt[1])
             if "[BILAN]" in texte_brut:
                 bilan_trouve = True
-                # On nettoie le texte pour enlever le tag technique avant l'affichage
+               
                 affichage_propre = texte_brut.replace("[BILAN] ", "")
                 
                 lbl_bilan = ctk.CTkLabel(frame_contenu, text=affichage_propre, 
@@ -208,7 +205,6 @@ def affichage_journal_de_bord():
             ctk.CTkLabel(frame_contenu, text="Rien à signaler au tour précédent.", 
                         text_color="green", font=texte).pack(pady=10)
 
-    # Bouton pour fermer la fenêtre
     btn_quitter = ctk.CTkButton(Journal, text='QUITTER', width=100, height=40, 
                                 command=Journal.destroy)
     btn_quitter.pack(pady=15)
@@ -232,8 +228,7 @@ def afficher_messages_pestel(liste_messages):
     if not liste_messages:
         return
 
-    # Création du bandeau sans arrondi (corner_radius=0)
-    # Placé à x=20, y=70 pour être aligné sous le compteur de tours
+  
     notif = ctk.CTkFrame(
         jeu, 
         fg_color="#2C3E50", 
@@ -479,12 +474,12 @@ def realise_actions(nb):
 
         
     elif nb == 1:  # planter
-        print("Planter une nouvelle plante")
+        
         choix_fleur()
         
         
     elif nb == 2:  # arroser
-        print("Arroser toutes les plantes")
+        
         # Arroser toutes les plantes du jardin
         plantes_arrosées = 0
         for i in range(mon_jardin.taille):
@@ -510,7 +505,7 @@ def realise_actions(nb):
             
         
     elif nb == 3:  # soin
-        print("Donner du soin aux plantes")
+        
         plantes_soignées = 0
 
         for i in range(mon_jardin.taille):
@@ -531,7 +526,7 @@ def realise_actions(nb):
 
         
     elif nb == 4:  # insecticide
-        print("Traiter les insectes")
+       
         plantes_traitées = 0
 
         for i in range(mon_jardin.taille):
@@ -623,25 +618,24 @@ class CustomMenu(ctk.CTkFrame):
         self.titre = titre
         self.menu_ouvert = False
 
-        # --- 1. LE BOUTON PRINCIPAL (Bleu comme sur l'image) ---
+       
         self.main_button = ctk.CTkButton(
             self, 
             text=self.titre, 
             command=self.toggle_menu,
-            fg_color="#1f78b4",       # Bleu de l'image
+            fg_color="#1f78b4",     
             hover_color="#145a8d",
             height=50,
             width=250,
             corner_radius=8,
-            font=("Helvetica", 14)
+            font=("Segoe UI Emoji", 14)
         )
         self.main_button.pack(pady=0)
 
-        # --- 2. LA LISTE DÉROULANTE (Le cadre gris) ---
-        # On ne la pack pas tout de suite
+       
         self.dropdown_frame = ctk.CTkFrame(
             self, 
-            fg_color="#2b2b2b",       # Gris foncé de l'image
+            fg_color="#2b2b2b",     
             corner_radius=12,
             border_width=1,
             border_color="#3d3d3d"
@@ -653,13 +647,14 @@ class CustomMenu(ctk.CTkFrame):
             btn = ctk.CTkButton(
                 self.dropdown_frame,
                 text=self.options[n],
-                fg_color="#333333",   # Gris légèrement plus clair pour les cases
+                fg_color="#333333",   
                 hover_color="#444444",
                 text_color="white",
                 height=30,
                 width=230,
                 corner_radius=6,
-                command=lambda i=n: self.fermer_apres_clic(i)
+                command=lambda i=n: self.fermer_apres_clic(i),
+                font=("Segoe UI Emoji", 14)
             )
             btn.pack(pady=2, padx=5)
     def toggle_menu(self):
@@ -677,13 +672,13 @@ class CustomMenu(ctk.CTkFrame):
 
 
 def choix_action_joueur():
-    
+    global jeu,menu_jeu
     menu_jeu = CustomMenu(jeu, "Choix d'action", liste_action_possible)
     menu_jeu.place(relx=0.5, y =20, anchor="n")
     boutton_fin =ctk.CTkButton(
                 jeu,
                 text="Fin du tour",
-                fg_color="blue",   # Gris légèrement plus clair pour les cases
+                fg_color="blue",  
                 hover_color="red",
                 text_color="white",
                 height=80,
@@ -721,19 +716,18 @@ def Charger_Actualité(ligne_choix):
     lignes = fichier.readlines()
     fichier.close()
 
-    # On commence à l'index 1 pour sauter la ligne "model"
     for i in ligne_choix:
         ligne = lignes[i].strip()
         
-        if ligne: # On vérifie juste que la ligne n'est pas vide
+        if ligne: 
             parties = ligne.split('"') # Découpe la ligne par les guillemets
             
-            # 1. On récupère les chiffres dans les premiers crochets [0,4]
+         
             pestel_brut = parties[0].split('[')[1].split(']')[0]
-            # On transforme en liste de chiffres (ex: [0, 4])
+   
             indices = [int(x) for x in pestel_brut.split(',')]
             
-            # 2. Le texte est entre les guillemets
+         
             texte = parties[1]
             
 
@@ -832,23 +826,22 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
     """
     global indice_de_niveau
      # Vérifier pour chaque actualité si l'action demandée a été réalisée
+    print(actualités)
     for indices_pestel, texte in actualités:
         indices_pestel = indices_pestel[0]  
-        print(indices_pestel, texte)
+        
         
         if indices_pestel in actions_joueur:
             # L'action demandée a été réalisée : augmenter les jauges
            
             PESTEL[indices_pestel] = min(100, PESTEL[indices_pestel] + (7*indice_de_niveau))
-            print(f"✓ Action correcte pour: {texte}")
         else:
             # L'action n'a pas été réalisée : diminuer les jauges
             PESTEL[indices_pestel] = max(0, PESTEL[indices_pestel] - (10*indice_de_niveau))
-            print(f"✗ Action manquante pour: {texte}")
+            
     
-    # Borne les valeurs entre 0 et 100
+    # Borne les v5aleurs entre 0 et 100
     PESTEL = [max(0, min(100, val)) for val in PESTEL]
-    print(PESTEL)
     return PESTEL
     
 
@@ -1112,11 +1105,14 @@ def lever_legal():
     
 
 def fin_de_tour():
-    global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action
-    
+    global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action,menu_jeu
+    menu_jeu.destroy()
     peut_faire_action = False
 
-    PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
+    actus_pour_calcul = [info for info in journal if len(info) == 2 and info[0]]
+
+    PESTEL = modifie_jauge(PESTEL, Action_joueur, actus_pour_calcul)
+    
     consequence_evenement(PESTEL)
     nb_tours_actuel += 1 
     afficher_jardin()
@@ -1133,7 +1129,21 @@ def faire_actions_joueur() :
 
     afficher_message('A vous de jouer', "green")
     peut_faire_action = True
+
+action_restante = []
+with open("actions.txt", "r", encoding="utf-8") as f:
+    for ligne in f:
+        ligne = ligne.strip()
+        action_restante.append( (int((ligne.split(",")[0])[1]), ligne.split(",")[1]) )
     
+    
+def ajouter_action() :
+    global Action_joueur_pestel,liste_action_possible,action_restante
+    temp = randint(0,len(action_restante)-1)
+    Action_joueur_pestel.append(action_restante[temp][0])
+    liste_action_possible.append(action_restante[temp][1])
+    action_restante = [elt for elt in action_restante if elt != action_restante[temp]]
+
     
 def tour(): 
     global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur,indice_de_niveau
@@ -1143,10 +1153,15 @@ def tour():
     if nb_tours_actuel == 8 :
         indice_de_niveau=3
         nb_action +=3
-    if label_tour is not None:
+    if label_tour is not None:  
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
-    afficher_jardin()
+
+    if nb_tours_actuel >= 1 and nb_tours_actuel <= 6:
+        ajouter_action()
+        ajouter_action()
     
+    afficher_jardin()
+    choix_action_joueur()
     
     journal = choix_evenement_exterieur(indice_de_niveau)
 

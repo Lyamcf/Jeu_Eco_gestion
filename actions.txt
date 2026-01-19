@@ -1,4 +1,3 @@
-
 [0],"🏛️ Entrer en dans un syndicat 🏛️";
 [0],"🤝 Négocier avec la mairie 🤝";
 [1],"💰 Passer à la vente directe 💰 "; 
@@ -7,7 +6,7 @@
 [2],"📱 Communiquer sur les reseaux 📱";
 [3],"🚀 Acheter du matériel moderne 🚀";
 [3],"🧪 Innover en laboratoire 🧪";
-[4],"🌱 Aménager le paysage 🌱"; 
-[4],"🪱 Regénérer la terre 🪱";
+[4],"🐝Installer des ruches et des nichoirs 🐝";
+[4],"💧Récupérer l'eau de pluie 💧"
 [5],"⚖️ Obtenir des labels (Bio)" ⚖️;
 [5],"✅ Verifier les normes la sécurité ✅";
