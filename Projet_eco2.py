@@ -175,62 +175,72 @@ def affichage_journal_de_bord():
     global journal, nb_tours_actuel
     
     # Création de la fenêtre du journal
-    Journal = ctk.CTk()
-    Journal.geometry("550x600")
+    Journal = ctk.CTkToplevel() 
+    Journal.geometry("550x650")
     Journal.title("Journal de bord")
-    Journal.configure(bg="White")
+    Journal.attributes("-topmost", True) 
 
-   
-    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color = "white")
-    frame_contenu.pack(pady=20, padx=10, fill="both", expand=True)
+    # Zone de contenu défilante
+    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color="white")
+    frame_contenu.pack(pady=(10, 0), padx=10, fill="both", expand=True)
 
- 
-    label_titre_actu = ctk.CTkLabel(frame_contenu, text="ACTUALITÉS", 
-                                    text_color="black", font=Titre)
-    label_titre_actu.pack(pady=(10, 20))
+    def construire_contenu():
+        # Nettoyer le contenu actuel pour rafraîchir
+        for widget in frame_contenu.winfo_children():
+            widget.destroy()
 
-  
-    for elt in journal:
-        texte_brut = str(elt[1])
-        if "[BILAN]" not in texte_brut:
-            lbl = ctk.CTkLabel(frame_contenu, text=f"• {texte_brut}", 
-                               text_color="black", font=texte, 
-                               wraplength=450, justify="left")
-            lbl.pack(pady=5, padx=20, anchor="w")
+        # --- SECTION ACTUALITÉS ---
+        label_titre_actu = ctk.CTkLabel(frame_contenu, text="ACTUALITÉS", 
+                                        text_color="black", font=Titre)
+        label_titre_actu.pack(pady=(10, 20))
 
-   
-    if nb_tours_actuel > 0:
-        
-        ctk.CTkLabel(frame_contenu, text="_______________________________________", 
-            text_color="gray").pack(pady=20)
-        
-        label_titre_bilan = ctk.CTkLabel(frame_contenu, text="BILAN DU TOUR PRÉCÉDENT", 
-                                        text_color="#2C3E50", font=("Arial", 22, "bold"))
-        label_titre_bilan.pack(pady=(0, 20))
-
-        bilan_trouve = False
         for elt in journal:
-            texte_brut = str(elt[1])
-            if "[BILAN]" in texte_brut:
-                bilan_trouve = True
-               
-                affichage_propre = texte_brut.replace("[BILAN] ", "")
-                
-                lbl_bilan = ctk.CTkLabel(frame_contenu, text=affichage_propre, 
-                                        text_color="blue", font=texte, 
-                                        wraplength=450, justify="left")
-                lbl_bilan.pack(pady=5, padx=20, anchor="w")
+            if len(elt) >= 2:
+                texte_brut = str(elt[1])
+                if "[BILAN]" not in texte_brut:
+                    lbl = ctk.CTkLabel(frame_contenu, text=f"• {texte_brut}", 
+                                       text_color="black", font=texte, 
+                                       wraplength=450, justify="left")
+                    lbl.pack(pady=5, padx=20, anchor="w")
 
-        if not bilan_trouve:
-            ctk.CTkLabel(frame_contenu, text="Rien à signaler au tour précédent.", 
-                        text_color="green", font=texte).pack(pady=10)
+        # --- SECTION BILAN ---
+        if nb_tours_actuel > 0:
+            ctk.CTkLabel(frame_contenu, text="_______________________________________", 
+                text_color="gray").pack(pady=20)
+            
+            label_titre_bilan = ctk.CTkLabel(frame_contenu, text="BILAN DU TOUR PRÉCÉDENT", 
+                                            text_color="#2C3E50", font=("Arial", 22, "bold"))
+            label_titre_bilan.pack(pady=(0, 20))
 
-    btn_quitter = ctk.CTkButton(Journal, text='QUITTER', width=100, height=40, 
+            for elt in journal:
+                texte_brut = str(elt[1])
+                if "[BILAN]" in texte_brut:
+                    affichage_propre = texte_brut.replace("[BILAN] ", "")
+                    lbl_bilan = ctk.CTkLabel(frame_contenu, text=f"📋 {affichage_propre}", 
+                                            text_color="blue", font=texte, 
+                                            wraplength=450, justify="left")
+                    lbl_bilan.pack(pady=5, padx=20, anchor="w")
+
+   
+    construire_contenu()
+
+    # --- BARRE DE BOUTONS ---
+    frame_boutons = ctk.CTkFrame(Journal, fg_color="transparent")
+    frame_boutons.pack(pady=15, fill="x")
+
+    # Bouton Actualiser
+    btn_refresh = ctk.CTkButton(frame_boutons, text='🔄 ACTUALISER', width=120, height=40,
+                                 fg_color="#27AE60", hover_color="#219150",
+                                 command=construire_contenu)
+    btn_refresh.pack(side="left", padx=50)
+
+    # Bouton Quitter
+    btn_quitter = ctk.CTkButton(frame_boutons, text='QUITTER', width=120, height=40, 
+                                fg_color="#E74C3C", hover_color="#C0392B",
                                 command=Journal.destroy)
-    btn_quitter.pack(pady=15)
+    btn_quitter.pack(side="right", padx=50)
 
     Journal.mainloop()
-
 def affichage_création_jardin(): 
     global jeu,terre_image
     x_place= 200
