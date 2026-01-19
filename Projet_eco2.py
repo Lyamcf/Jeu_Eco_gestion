@@ -449,20 +449,10 @@ liste_action_possible = [
     'insecticide',  # 4
     'recolter',  # 5
     'engrais',  # 6 
-    "Convertir l'exploitation en modèle de vente directe ",  # 7
-    "Investir dans la polyculture pour ne plus dépendre d'une seule récolte et stabiliser les revenus annuels.",  # 8
-    "Siéger à la chambre d'agriculture pour influencer la répartition des aides locales.",  # 9
-    "Négocier un contrat de partenariat exclusif avec la mairie pour l'entretien des espaces verts.",  # 10
-    "Transformer une partie du jardin en espace pédagogique ou thérapeutique pour attirer un nouveau public.",  # 11
-    "Lancer une campagne de communication sur les réseaux sociaux",  # 12
-    "Investir dans de nouvelle technologie ",  # 13
-    "Mettre en place un laboratoire de culture in vitro pour cloner ses propres variétés résistantes.",  # 14
-    "Créer un réseau de mares et de haies brise-vent pour recréer un microclimat protecteur sur le terrain.",  # 15
-    "Régénérer la structure du sol par l'apport massif de biomasse pour le rendre résistant au intemperie",  # 16
-    "Passer l'intégralité du domaine sous certification biologique officielle pour anticiper les interdictions de produits.", # 17
-    "Rédiger des chartes de sécurité strictes pour permettre l'accueil du public en toute légalité."  # 18
 ]
 
+
+Action_joueur_pestel = [-1,-1,-1,-1,-1,-1]
 
 def realise_actions(nb):
     """
@@ -490,7 +480,7 @@ def realise_actions(nb):
     elif nb == 1:  # planter
         print("Planter une nouvelle plante")
         choix_fleur()
-        return
+        
         
     elif nb == 2:  # arroser
         print("Arroser toutes les plantes")
@@ -515,7 +505,7 @@ def realise_actions(nb):
             nb_action_actuel += 1
             update_label_action()
             afficher_message("Aucune plante à arroser", "red")
-        return
+        
             
         
     elif nb == 3:  # soin
@@ -563,11 +553,11 @@ def realise_actions(nb):
         
     elif nb == 5:  # recolter
         recolter_fleur()
-        return
+        
 
     elif nb == 6:  # engrais
         engrais()
-        return
+        
     
     else:
         afficher_message(liste_action_possible[nb], "green")
@@ -575,6 +565,7 @@ def realise_actions(nb):
 
     # actualisation 
     afficher_jardin ()
+    
 
 
 # ======================
@@ -583,12 +574,13 @@ def realise_actions(nb):
 
 def selectionner_action(nb):
     """Cette fonction est appelée quand on clique sur un bouton de choix"""
-    global  peut_faire_action, Action_joueur,nb_action_actuel
-    if peut_faire_action :
+    global  peut_faire_action, Action_joueur,nb_action_actuel,Action_joueur_pestel
+    if nb == 0:
+        realise_actions(nb)
+    elif peut_faire_action :
         Action_joueur.append(nb)
-        if nb !=0:
-            nb_action_actuel -=1
-            Action_joueur.append(nb)
+        nb_action_actuel -=1
+        Action_joueur.append(Action_joueur_pestel[nb])
         update_label_action()
         realise_actions(nb)
         if nb_action_actuel <=0 :
@@ -743,12 +735,10 @@ def Charger_Actualité(ligne_choix):
             # 2. Le texte est entre les guillemets
             texte = parties[1]
             
-            # 3. L'action est dans les derniers crochets [0]
-            action_brut = parties[2].split('[')[1].split(']')[0]
-            action = int(action_brut)
+
             
-            # On ajoute le tuple (indices, texte, action)
-            Actualités.append((indices, texte, action))
+            
+            Actualités.append((indices, texte))
             
     return Actualités
 
@@ -840,22 +830,21 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
         Les jauges mises à jour
     """
      # Vérifier pour chaque actualité si l'action demandée a été réalisée
-    for indices_pestel, texte, action_demandée in actualités:
+    for indices_pestel, texte in actualités:
         
-        if action_demandée in actions_joueur:
+        if indices_pestel in actions_joueur:
             # L'action demandée a été réalisée : augmenter les jauges
-            for idx in indices_pestel:
-                PESTEL[idx] = min(100, PESTEL[idx] + 10)
+           
+            PESTEL[indices_pestel] = min(100, PESTEL[indices_pestel] + 10)
             print(f"✓ Action correcte pour: {texte}")
         else:
             # L'action n'a pas été réalisée : diminuer les jauges
-            for idx in indices_pestel:
-                PESTEL[idx] = max(0, PESTEL[idx] - 15)
+            PESTEL[indices_pestel] = max(0, PESTEL[indices_pestel] - 15)
             print(f"✗ Action manquante pour: {texte}")
     
     # Borne les valeurs entre 0 et 100
     PESTEL = [max(0, min(100, val)) for val in PESTEL]
-
+    print(PESTEL)
     return PESTEL
     
 
@@ -914,6 +903,7 @@ def appliquer_evenements_différés():
 
     # Appliquer tous les effets différés
     for effet in evenements_différés:
+
         effet()  # appelle la fonction (ex: arrivee_insectes, croissance_ecologique, etc.)
 
     # Vider la liste pour que les effets ne se répètent pas
@@ -932,7 +922,7 @@ def politique_positif_plante_gratuite():
     for i in range(mon_jardin.taille):
         for j in range(mon_jardin.taille):
             if mon_jardin.jardin[i][j] is None:
-                nouvelle_plante = cl.Plante(1, "Romarin") 
+                nouvelle_plante = cl.Plante("romarin") 
                 mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
                 
                 afficher_message("Une plante gratuite a été plantée en ({i}, {j})", "green")
@@ -943,25 +933,11 @@ def politique_negatif_action():
     Effet politique négatif :
     - supprime une action
     """
-    global mon_jardin,nb_action
+    global nb_action
 
     nb_action -=1
 
-    # Récupérer toutes les positions occupées
-    for i in range(mon_jardin.taille):
-        for j in range(mon_jardin.taille):
-            if mon_jardin.jardin[i][j] is not None:
-                positions_plantes.append((i, j))
 
-    if not positions_plantes:
-        return
-
-    shuffle(positions_plantes)
-
-    # Supprimer jusqu'à 1 plantes
-    for pos in positions_plantes[:1]:
-        mon_jardin.jardin[pos[0]][pos[1]] = None
-        afficher_message("⚠️ Une plante a été réquisitionnée en {pos}", "red")
 
 def arrivee_insectes():
     """
@@ -1109,7 +1085,7 @@ def activer_legal_bas():
     - interdit certaines actions pour le prochain tour
     """
     global mon_jardin
-    if len(mon_jardin.recolte) != 0:
+    if len(mon_jardin.recoltes) != 0:
         mon_jardin.recoltes =  mon_jardin.recoltes[:len(mon_jardin.recoltes)-1]
         afficher_message("une plante de votre recolte est perdu")
 
@@ -1129,17 +1105,19 @@ def lever_legal():
 # ======================
 # BOUCLE DE JEU
 # ======================
+    
 
 def fin_de_tour():
     global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action
+    
     peut_faire_action = False
 
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
     consequence_evenement(PESTEL)
     nb_tours_actuel += 1 
-    
+    afficher_jardin()
     if nb_tours_actuel < nb_tours:
-        jeu.after(1500, tour)
+        tour()
 
     else:
         fin_overlay = ctk.CTkFrame(jeu, fg_color="black", width=400, height=200)
@@ -1178,6 +1156,7 @@ def tour():
     if label_action is not None:
         label_action.configure(text=f"Action : {nb_action_actuel} / {nb_action}")
     Action_joueur = []
+    
     faire_actions_joueur()
 
 def jouer():
