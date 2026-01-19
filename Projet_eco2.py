@@ -239,7 +239,7 @@ def afficher_messages_pestel(liste_messages):
 
     label_notif = ctk.CTkLabel(
         notif, 
-        text="🔔 BILAN : Consultez le journal de bord", 
+        text="BILAN : Consultez le journal de bord", 
         font=("Arial", 12, "bold"), 
         text_color="#F1C40F", 
         padx=12, 
@@ -302,7 +302,7 @@ def choix_case(callback):
 
 
     btn = ctk.CTkButton(
-        Can_temp, text="ANULER",
+        Can_temp, text="ANNULER",
         command=lambda n=-1: selectionner_case(n),
         width=80, height=80, fg_color="blue",corner_radius = 90, hover_color='red',
         )
@@ -318,8 +318,11 @@ def selectionner_Fleur_continuer(nb):
     global fleur_choisie, mon_jardin
     nb -=1
     if mon_jardin.jardin[nb//3][(nb) % 3] != None :
-        print('invalide')
         choix_case(selectionner_Fleur_continuer)
+        erreur = ctk.CTkLabel(Can_temp, text="Invalide", text_color="white", fg_color="red")
+        erreur.place(x=300, y=150)
+        jeu.after(1000, erreur.destroy)
+        
     else :
         nouvelle_plante = cl.Plante(fleur_choisie)
         mon_jardin.ajout_Plante(nouvelle_plante,(nb//3, (nb) % 3)) 
@@ -360,10 +363,15 @@ def choix_fleur():
 def recolter_fleur_continuer(nb) : 
     global mon_jardin
     if mon_jardin.jardin[nb//3][(nb - 1) % 3] != None and (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
-        print('invalide')
         choix_case(selectionner_Fleur_continuer)
+        erreur = ctk.CTkLabel(Can_temp, text="Invalide", text_color="white", fg_color="red")
+        erreur.place(x=300, y=150)
+        jeu.after(1000, erreur.destroy)
     else :
         mon_jardin.recolter((nb//3,(nb - 1) % 3))
+        affichage_ajout_plante = ctk.CTkLabel(jeu, text="✓ Plante récoltée", text_color="white", fg_color="green")
+        affichage_ajout_plante.place(x=300, y=100)
+        jeu.after(1000, affichage_ajout_plante.destroy)
         afficher_jardin()
 
 
