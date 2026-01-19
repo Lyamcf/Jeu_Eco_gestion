@@ -8,7 +8,7 @@ import customtkinter as ctk
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install bibliotheque/darkdetect-0.8.0-py3-none-any.whl
-python -m pip install ./bibliotheque/packaging-25.0-py3-none-any.whl
+pip3 install bibliotheque/packaging-25.0-py3-none-any.whl
 pip3 install bibliotheque/customtkinter-5.2.2-py3-none-any.whl
 pip3 install bibliotheque/pillow-12.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 """
@@ -27,7 +27,7 @@ nb_tours = 0
 nb_tours_actuel = 0 
 nb_action_actuel = 0
 nb_action = 3
-nombre_actuialité = 40
+nombre_actuialité = 33
 seuil_bas = 20
 seuil_haut = 80
 peut_faire_action = False
@@ -44,7 +44,8 @@ nombre_insectes = 2
 multiplicateur_cout_action = 1
 action_gratuite = False
 modificateur_actions_social = 0
-liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
+
+
 actions_interdites = []
 liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
 label_tour = None
@@ -362,8 +363,8 @@ def choix_fleur():
 
 def recolter_fleur_continuer(nb) : 
     global mon_jardin
-    if mon_jardin.jardin[nb//3][(nb - 1) % 3] != None and (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
-        choix_case(selectionner_Fleur_continuer)
+    if mon_jardin.jardin[nb//3][(nb - 1) % 3] == None or (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
+        choix_case(recolter_fleur_continuer)
         erreur = ctk.CTkLabel(Can_temp, text="Invalide", text_color="white", fg_color="red")
         erreur.place(x=300, y=150)
         jeu.after(1000, erreur.destroy)
@@ -382,7 +383,27 @@ def recolter_fleur() :
 # SYSTEME DE CHARGEMENT DES ACTIONS 
 # ======================
 
-liste_action_possible = ['fin', 'planter', 'arroser', 'soin', 'insecticide', 'recolter','test','test','test','test','test','test','test','test','test','test','test','test']
+liste_action_possible = [
+    'fin',  # 0
+    'planter',  # 1
+    'arroser',  # 2
+    'soin',  # 3
+    'insecticide',  # 4
+    'recolter',  # 5
+    'engrais',  # 6 (
+    "Convertir l'exploitation en modèle de vente directe ",  # 7
+    "Investir dans la polyculture pour ne plus dépendre d'une seule récolte et stabiliser les revenus annuels.",  # 8
+    "Siéger à la chambre d'agriculture pour influencer la répartition des aides locales.",  # 9
+    "Négocier un contrat de partenariat exclusif avec la mairie pour l'entretien des espaces verts.",  # 10
+    "Transformer une partie du jardin en espace pédagogique ou thérapeutique pour attirer un nouveau public.",  # 11
+    "Lancer une campagne de communication sur les réseaux sociaux",  # 12
+    "Investir dans de nouvelle technologie ",  # 13
+    "Mettre en place un laboratoire de culture in vitro pour cloner ses propres variétés résistantes.",  # 14
+    "Créer un réseau de mares et de haies brise-vent pour recréer un microclimat protecteur sur le terrain.",  # 15
+    "Régénérer la structure du sol par l'apport massif de biomasse pour le rendre résistant au intemperie",  # 16
+    "Passer l'intégralité du domaine sous certification biologique officielle pour anticiper les interdictions de produits.", # 17
+    "Rédiger des chartes de sécurité strictes pour permettre l'accueil du public en toute légalité."  # 18
+]
 
 
 def realise_actions(nb):
@@ -963,20 +984,15 @@ def fin_de_tour():
     global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action
     peut_faire_action = False
     
-    # 1. Calcul de l'impact des actions sur les jauges
     PESTEL = modifie_jauge(PESTEL, Action_joueur, journal)
     
-    # 2. Analyse des conséquences (remplit la variable globale de messages)
     consequence_evenement(PESTEL)
     
-    # 3. Incrémentation du compteur de tours
     nb_tours_actuel += 1 
     
     if nb_tours_actuel < nb_tours:
-        # Petit délai visuel avant de lancer le tour suivant
         jeu.after(1500, tour) 
     else:
-        # Affichage écran de fin
         fin_overlay = ctk.CTkFrame(jeu, fg_color="black", width=400, height=200)
         fin_overlay.place(relx=0.5, rely=0.5, anchor="center")
         ctk.CTkLabel(fin_overlay, text="FIN DE LA PARTIE", font=Titre, text_color="white").pack(expand=True)
@@ -994,38 +1010,30 @@ def tour():
     if label_tour is not None:
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
 
-    # Rafraîchir l'affichage du jardin (terre et plantes)
     afficher_jardin()
     
-    # Affichage console pour le debug
     print(f"\n=== TOUR {nb_tours_actuel} ===")
     
-    # 1. On génère les nouvelles actualités du tour
     journal = choix_evenement_exterieur(3)
 
     if nb_tours_actuel > 0:
         if messages_pestel_tour_suivant:
-            # On transfère les messages dans le journal
+
             for msg in messages_pestel_tour_suivant:
                 journal.append(([ ], f"[BILAN] {msg}", 0))
             
-            # Affichage de l'alerte visuelle
             afficher_messages_pestel(messages_pestel_tour_suivant)
             
-            # Application des effets techniques
             appliquer_evenements_différés()
             
-            # On vide pour le tour suivant
             messages_pestel_tour_suivant = []
 
-    # 3. Préparation des actions du joueur
     
     nb_action_actuel = nb_action
     if label_action is not None:
         label_action.configure(text=f"Action : {nb_action_actuel} / {nb_action}")
     Action_joueur = []
 
-    # Autorise les clics sur les boutons d'actions
     faire_actions_joueur()
 
 def jouer():
@@ -1034,13 +1042,10 @@ def jouer():
     nb_tours = 12
     PESTEL = init_jauge()
 
-    # Création du jardin
     mon_jardin = cl.Jardin(3)
 
-    # Création de plantes
     p1 = cl.Plante("tomate")
 
-    # Plantation
     mon_jardin.ajout_Plante(p1, (0, 0))
 
     affichage()
