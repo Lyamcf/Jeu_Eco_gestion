@@ -11,6 +11,7 @@ class Plante:
         self.niveau = 0
         self.qualité = 2
         self.infecté = False
+        self.engrais = False
 
     def __str__(self):
         return f"Plante(type={self.type}, niveau={self.niveau}, qualite={self.qualité}, infecte={self.infecté})"
@@ -69,24 +70,18 @@ class Jardin:
             return False
         # Appel direct de la méthode de l'instance
         plante.grandir()
+        if plante.engrais:
+            plante.grandir()
         return True
 
     def recolter(self, pos):
-        try:
-            plante = self.jardin[pos[0]][pos[1]]
-        except Exception:
-            return False
-        if plante is None:
-            return False
-        if plante.niveau < 2:
-            return f'La plante {plante.type} n\'est pas encore mûre (niveau {plante.niveau}).'
-        
+        plante = self.jardin[pos[0]][pos[1]]
         nouvelle_recolte = {"type": plante.type, "qualite": plante.qualité}
         self.recoltes.append(nouvelle_recolte)
         self.jardin[pos[0]][pos[1]] = None 
-        print(f'Récolte de {plante.type} effectuée (qualité {plante.qualité}).')
         return True
     
- 
-
-    
+    def engrais(self, pos):
+        plante = self.jardin[pos[0]][pos[1]]
+        plante.engrais=True
+        return True

@@ -26,7 +26,7 @@ case_clique=-1
 nb_tours = 0
 nb_tours_actuel = 0 
 nb_action_actuel = 0
-nb_action = 3
+nb_action = 5
 nombre_actuialité = 33
 seuil_bas = 20
 seuil_haut = 80
@@ -49,7 +49,8 @@ modificateur_actions_social = 0
 actions_interdites = []
 liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
 label_tour = None
-label_action=None
+label_action = None
+label_message = None
 
 # ======================
 # AFFICHAGE 
@@ -75,8 +76,8 @@ mascotte = ctk.CTkImage(light_image=Image.open("asset/mascotte.png"),
                                   dark_image=Image.open("asset/mascotte.png"),
                                   size=(130, 200))
 
-terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/Terre.png"),
-                                  dark_image=Image.open("asset/fleur/Terre.png"),
+terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/terre.png"),
+                                  dark_image=Image.open("asset/fleur/terre.png"),
                                   size=(80, 80))
 
 ### Création des Canvas ### *
@@ -161,7 +162,7 @@ def affichage_journal_de_bord():
 
     # Utilisation d'un cadre défilant (ScrollableFrame) pour gérer beaucoup de messages
     # La couleur #F5F5DC correspond à votre ancien Canvas (Beige)
-    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color="#F5F5DC")
+    frame_contenu = ctk.CTkScrollableFrame(Journal, width=520, height=500, fg_color="transparent")
     frame_contenu.pack(pady=20, padx=10, fill="both", expand=True)
 
     # --- SECTION 1 : ACTUALITÉS DU TOUR ---
@@ -232,7 +233,7 @@ def afficher_messages_pestel(liste_messages):
     # Création du bandeau sans arrondi (corner_radius=0)
     # Placé à x=20, y=70 pour être aligné sous le compteur de tours
     notif = ctk.CTkFrame(
-        Mafenetre, 
+        jeu, 
         fg_color="#2C3E50", 
         corner_radius=0  
     )
@@ -260,9 +261,29 @@ def afficher_messages_pestel(liste_messages):
     )
     btn_close.pack(side="right", padx=5)
 
+
+def afficher_message(texte, couleur):
+    global label_message, message_after_id
+
+    if label_message is None:
+        label_message = ctk.CTkLabel(
+            jeu,
+            text="",
+            text_color="white",
+            fg_color=couleur,
+            corner_radius=0,
+            font=("Arial", 15, "bold"),
+            anchor="center"     
+        )
+        label_message.place(relx=0.5, y=120, anchor="center")
+
+    label_message.configure(text=texte, fg_color=couleur)
+
+
 def init_jauge():
     # P, E, S, T, E, L
     return [50, 50, 50, 50, 50, 50]
+
 # ======================
 # choix d'une case 
 # ======================
@@ -303,7 +324,7 @@ def choix_case(callback):
 
 
     btn = ctk.CTkButton(
-        Can_temp, text="ANNULER",
+        Can_temp, text="Annuler",
         command=lambda n=-1: selectionner_case(n),
         width=80, height=80, fg_color="blue",corner_radius = 90, hover_color='red',
         )
@@ -328,9 +349,7 @@ def selectionner_Fleur_continuer(nb):
         nouvelle_plante = cl.Plante(fleur_choisie)
         mon_jardin.ajout_Plante(nouvelle_plante,(nb//3, (nb) % 3)) 
         afficher_jardin()
-    affichage_ajout_plante = ctk.CTkLabel(jeu, text="✓ Plante ajoutée", text_color="white", fg_color="green")
-    affichage_ajout_plante.place(x=300, y=100)
-    jeu.after(1000, affichage_ajout_plante.destroy)
+    afficher_message("✓ Plante ajoutée","green")
 
 
 def selectionner_Fleur(numero):
@@ -451,17 +470,14 @@ def realise_actions(nb):
                         mon_jardin.jardin[i][j].abimé()
                     
         if plantes_arrosées == 1:
-            message_arrosage = ctk.CTkLabel(jeu, text=f"✓ {plantes_arrosées} plante arrosée", text_color="white", fg_color="green")
-            message_arrosage.place(x=300, y=100)
-            message_arrosage.after(2000, message_arrosage.destroy)
+            message = "✓ "+str(plantes_arrosées)+" plante arrosée"
+            afficher_message(message, "green")
         if plantes_arrosées > 1:
-            message_arrosage = ctk.CTkLabel(jeu, text=f"✓ {plantes_arrosées} plantes arrosées", text_color="white", fg_color="green")
-            message_arrosage.place(x=300, y=100)
-            message_arrosage.after(2000, message_arrosage.destroy)
+            message = "✓ "+str(plantes_arrosées)+" plante arrosées"
+            afficher_message(message, "green")
         if plantes_arrosées == 0:
-            message_erreur = ctk.CTkLabel(jeu, text="Aucune plante à arroser", text_color="white", fg_color="red")
-            message_erreur.place(x=300, y=100)
-            message_erreur.after(1000, message_erreur.destroy)
+            afficher_message("Aucune plante à arroser", "red")
+            
         
     elif nb == 3:  # soin
         print("Donner du soin à une plante")
@@ -472,15 +488,9 @@ def realise_actions(nb):
                 if plante is not None and ( plante.qualité < 2):
                     # Appeler la méthode soin() de la plante
                     plante.soin()
-                    print(f"✓ Plante en position ({i}, {j}) soignée")
-                    message_soin = ctk.CTkLabel(jeu, text=f"✓ Plante en ({i}, {j}) soignée", text_color="white", fg_color="green")
-                    message_soin.place(x=300, y=100)
-                    message_soin.after(2000, message_soin.destroy)
+                    afficher_message("Plante en position ({i}, {j}) soignée", "green")
                     return
-        print("Aucune plante à soigner")
-        message_erreur_soin = ctk.CTkLabel(jeu, text="Aucune plante à soigner", text_color="white", fg_color="red")
-        message_erreur_soin.place(x=300, y=100)
-        message_erreur_soin.after(2000, message_erreur_soin.destroy)
+        afficher_message("Aucune plante à soigner", "red")
         
     elif nb == 4:  # insecticide
         print("Traiter les insectes")
@@ -491,13 +501,9 @@ def realise_actions(nb):
                 if plante is not None and plante.infecté:
                     plante.infecté = False
                     plante.qualité = max(0, plante.qualité - 1)
-                    message_insecticide = ctk.CTkLabel(jeu, text=f"✓ Plante en ({i}, {j}) traitée", text_color="white", fg_color="green")
-                    message_insecticide.place(x=300, y=100)
-                    message_insecticide.after(2000, message_insecticide.destroy)
+                    afficher_message("Plante en ({i}, {j}) traitée", "green")
                     return
-        message_erreur_insecticide = ctk.CTkLabel(jeu, text="Aucune plante infectée", text_color="white", fg_color="red")
-        message_erreur_insecticide.place(x=300, y=100)
-        message_erreur_insecticide.after(1000, message_erreur_insecticide.destroy)
+        afficher_message("Aucune plante infectée", "red")
         
     elif nb == 5:  # recolter
         recolter_fleur()
@@ -516,13 +522,42 @@ def selectionner_action(nb):
     global  peut_faire_action,Action_joueur,nb_action_actuel
     if peut_faire_action :
         Action_joueur.append(nb)
+        if nb !=0:
+            nb_action_actuel -=1
+        Action_joueur.append(nb)
         nb_action_actuel -=1
         update_label_action()
         realise_actions(nb)
         if nb_action_actuel <=0 :
-            
-            jeu.after(2000, lambda: realise_actions(0))
+            afficher_message("Tu ne peux plus faire d'action pour ce tour", "blue")
 
+        
+
+def choix_action_joueur():
+    global jeu
+   
+    posX =50
+    j=1
+    p=450
+
+    for i in range(1, len(liste_action_possible)):
+     
+        
+        posY = p - ((i-j) ) * 50
+        if posY < 150  :
+            posX = 550 
+            p=550
+            j=i
+      
+        btn = ctk.CTkButton(jeu, text=liste_action_possible[i], 
+                            command=lambda n=i: selectionner_action(n), 
+                            width=50, height=30, fg_color="blue")
+        btn.place(x=posX, y=posY)
+    btn = ctk.CTkButton(jeu, text=liste_action_possible[0], 
+                        command=lambda n=0: selectionner_action(n), 
+                        width=80, height=80, fg_color="blue",corner_radius = 90, hover_color='red')
+    btn.place(x=posX, y=posY)
+    
 class CustomMenu(ctk.CTkFrame):
     def __init__(self, master, titre, options, **kwargs):
         super().__init__(master, fg_color="transparent")
@@ -792,7 +827,7 @@ def consequence_evenement(PESTEL):
         elif valeur >= seuil_haut:
             if EVENEMENTS_PESTEL[i]["positif"]:
                 texte = EVENEMENTS_PESTEL[i]["positif"]
-                messages_pestel_tour_suivant.append(f"🌟 {texte}")
+                messages_pestel_tour_suivant.append(f"{texte}")
 
             if i == 0: evenements_différés.append(politique_positif_plante_gratuite)
             elif i == 1: evenements_différés.append(economique_positif)
@@ -835,7 +870,8 @@ def politique_positif_plante_gratuite():
             if mon_jardin.jardin[i][j] is None:
                 nouvelle_plante = cl.Plante(1, "Romarin") 
                 mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
-                print(f"🌱 Une plante gratuite a été plantée en ({i}, {j})")
+                
+                afficher_message("Une plante gratuite a été plantée en ({i}, {j})", "green")
                 return
 
 def politique_negatif_requisition():
@@ -861,7 +897,7 @@ def politique_negatif_requisition():
     # Supprimer jusqu'à 1 plantes
     for pos in positions_plantes[:1]:
         mon_jardin.jardin[pos[0]][pos[1]] = None
-        print(f"⚠️ Une plante a été réquisitionnée en {pos}")
+        afficher_message("⚠️ Une plante a été réquisitionnée en {pos}", "red")
 
 def arrivee_insectes():
     """
@@ -957,7 +993,7 @@ def economique_positif():
             if mon_jardin.jardin[i][j] is None:
                 nouvelle_plante = cl.Plante("tomate")
                 mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
-                print("🌱 Une plante gratuite a été ajoutée grâce à la reprise économique")
+                afficher_message("Une plante gratuite a été ajoutée grâce à la reprise économique", "green")
                 return
 
 
@@ -982,7 +1018,7 @@ def social_positif_actions():
             plante = mon_jardin.jardin[i][j]
             if plante and plante.qualité < 2:
                 plante.qualité += 1
-                print(f" Plante en ({i}, {j}) renforcée grâce à l’entraide des voisins")
+                afficher_message(" Plante en ({i}, {j}) renforcée grâce à l’entraide des voisins", "green")
 
 
 def social_negatif_actions():
@@ -1004,7 +1040,7 @@ def social_negatif_actions():
     shuffle(positions)
     i, j = positions[0]
     mon_jardin.jardin[i][j] = None
-    print(f"Une plante a été détruite en ({i},{j}) à cause du changement de mode")
+    afficher_message("Une plante a été détruite en ({i},{j}) à cause du changement de mode", "red")
 
 
 def activer_legal_bas():
@@ -1049,7 +1085,7 @@ def fin_de_tour():
 def faire_actions_joueur() :
     global nb_action_actuel,Action_joueur,liste_action_possible,peut_faire_action
 
-    print('A vous de jouer')
+    afficher_message('A vous de jouer', "green")
     peut_faire_action = True
     
     

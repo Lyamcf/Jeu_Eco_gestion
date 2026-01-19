@@ -19,7 +19,7 @@ def afficher_page_accueil(fenetre_principale, callback_demarrage):
 
     # --- Image de fond ---
     try:
-        img_brute = Image.open("asset/Jardin_accueil.png")
+        img_brute = Image.open("asset/jardin_accueil.png")
         img_res = img_brute.resize((W, H), Image.LANCZOS)
         img_tk = ImageTk.PhotoImage(img_res)
         canvas.image_fond = img_tk 
@@ -40,13 +40,13 @@ def afficher_page_accueil(fenetre_principale, callback_demarrage):
 
     # --- Titre ---
     canvas.create_text(350, 175, text="LE JARDIN DE L'ÉQUILIBRE", 
-                       font=("Arial", 28, "bold"), fill="#1B4D3E")
+                       font=("Arial", 20, "bold"), fill="#1B4D3E")
 
     # --- Zone de texte pour l'histoire ---
     id_texte_histoire = canvas.create_text(
         350, 240, 
         text="", 
-        font=("Segoe UI", 15), # 'Segoe UI' ou 'Helvetica' sont plus modernes qu'Arial
+        font=("Segoe UI", 11), # 'Segoe UI' ou 'Helvetica' sont plus modernes qu'Arial
         fill="#2C3E50", 
         width=440,            # Largeur max avant retour à la ligne
         justify="center",      # Centre le bloc de texte

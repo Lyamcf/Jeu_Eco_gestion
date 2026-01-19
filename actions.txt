@@ -10,6 +10,7 @@
 
 
 Économique (1) - Spécialisé Jardin/Agricole
+
 [1],"Convertir l'exploitation en modèle de vente directe ",7;
 [1],"Investir dans la polyculture pour ne plus dépendre d'une seule récolte et stabiliser les revenus annuels.",8;
 
