@@ -51,6 +51,7 @@ liste_action_interdites_legal_bas = [3, 4]  # soin et insecticide interdits
 label_tour = None
 label_action = None
 label_message = None
+double_plante = False
 
 # ======================
 # AFFICHAGE 
@@ -382,7 +383,7 @@ def choix_fleur():
 
 
 def recolter_fleur_continuer(nb) : 
-    global mon_jardin
+    global mon_jardin,double_plante
     if mon_jardin.jardin[nb//3][(nb - 1) % 3] == None or (mon_jardin.jardin[nb//3][(nb - 1) % 3].niveau!=2):
 
         choix_case(recolter_fleur_continuer)
@@ -391,11 +392,17 @@ def recolter_fleur_continuer(nb) :
         jeu.after(1000, erreur.destroy)
 
     else :
-        mon_jardin.recolter((nb//3,(nb - 1) % 3))
-        afficher_message("✓ Plante récoltée", "green")
-        affichage_ajout_plante.place(x=300, y=100)
-        jeu.after(1000, affichage_ajout_plante.destroy)
-        afficher_jardin()
+        if double_plante :
+            double_plante = False
+            mon_jardin.recolter((nb//3,(nb - 1) % 3))
+            afficher_message("✓ Plante récoltée, et doublé", "green")
+            mon_jardin.recolte.append( mon_jardin.recolte[-1])
+            afficher_jardin()
+        else :
+
+            mon_jardin.recolter((nb//3,(nb - 1) % 3))
+            afficher_message("✓ Plante récoltée", "green")
+            afficher_jardin()
 
 
 def recolter_fleur() :
@@ -871,7 +878,7 @@ def consequence_evenement(PESTEL):
                 messages_pestel_tour_suivant.append(f"⚠️ {texte}")
 
             # Programmation des effets techniques pour le tour suivant
-            if i == 0: evenements_différés.append(politique_negatif_requisition)
+            if i == 0: evenements_différés.append(politique_negatif_action)
             elif i == 1: evenements_différés.append(economique_negatif)
             elif i == 2: evenements_différés.append(social_negatif_actions)
             elif i == 3: evenements_différés.append(arrivee_insectes)
@@ -931,14 +938,14 @@ def politique_positif_plante_gratuite():
                 afficher_message("Une plante gratuite a été plantée en ({i}, {j})", "green")
                 return
 
-def politique_negatif_requisition():
+def politique_negatif_action():
     """
     Effet politique négatif :
-    - supprime jusqu'à 1 plante du jardin (au hasard)
+    - supprime une action
     """
-    global mon_jardin
+    global mon_jardin,nb_action
 
-    positions_plantes = []
+    nb_action -=1
 
     # Récupérer toutes les positions occupées
     for i in range(mon_jardin.taille):
@@ -1043,15 +1050,11 @@ def economique_positif():
     Effet économique positif :
     - plante automatiquement une plante gratuite sur une case vide
     """
-    global mon_jardin
+    global double_plante
 
-    for i in range(mon_jardin.taille):
-        for j in range(mon_jardin.taille):
-            if mon_jardin.jardin[i][j] is None:
-                nouvelle_plante = cl.Plante("tomate")
-                mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
-                afficher_message("Une plante gratuite a été ajoutée grâce à la reprise économique", "green")
-                return
+    double_plante = True
+    afficher_message("Votre Prochaine plantes compte double", "green")
+    return
 
 
 def economique_negatif():
@@ -1105,16 +1108,20 @@ def activer_legal_bas():
     Effet légal négatif :
     - interdit certaines actions pour le prochain tour
     """
-    global actions_interdites
-    actions_interdites = liste_action_interdites_legal_bas.copy()
+    global mon_jardin
+    if len(mon_jardin.recolte) != 0:
+        mon_jardin.recoltes =  mon_jardin.recoltes[:len(mon_jardin.recoltes)-1]
+        afficher_message("une plante de votre recolte est perdu")
 
 def lever_legal():
     """
     Effet légal positif :
     - lève toutes les interdictions, toutes les actions redeviennent possibles
     """
-    global actions_interdites
-    actions_interdites = []
+    global nb_action
+    nb_action+=1
+    afficher_message("Vous gagner une action", "Green")
+
 
 
 
