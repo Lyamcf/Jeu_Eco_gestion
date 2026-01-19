@@ -79,7 +79,7 @@ terre_image = ctk.CTkImage(light_image=Image.open("asset/fleur/Terre.png"),
                                   dark_image=Image.open("asset/fleur/Terre.png"),
                                   size=(80, 80))
 
-### Création des Canvas ### 
+### Création des Canvas ### *
 jeu = ctk.CTkCanvas(Mafenetre, width=700, height=700 ,bg="#8DD618")
 jeu.pack()
 
@@ -449,6 +449,7 @@ def realise_actions(nb):
                         plantes_arrosées += 1
                     else :
                         mon_jardin.jardin[i][j].abimé()
+                    
         if plantes_arrosées == 1:
             message_arrosage = ctk.CTkLabel(jeu, text=f"✓ {plantes_arrosées} plante arrosée", text_color="white", fg_color="green")
             message_arrosage.place(x=300, y=100)
@@ -510,49 +511,96 @@ def realise_actions(nb):
 # CHOIX D'UNE ACTION
 # ======================
 
-def selectionner_action(numero):
+def selectionner_action(nb):
     """Cette fonction est appelée quand on clique sur un bouton de choix"""
     global  peut_faire_action,Action_joueur,nb_action_actuel
     if peut_faire_action :
-        Action_joueur.append(numero)
+        Action_joueur.append(nb)
         nb_action_actuel -=1
         update_label_action()
-        realise_actions(numero)
+        realise_actions(nb)
         if nb_action_actuel <=0 :
             
             jeu.after(2000, lambda: realise_actions(0))
 
+class CustomMenu(ctk.CTkFrame):
+    def __init__(self, master, titre, options, **kwargs):
+        super().__init__(master, fg_color="transparent")
         
+        self.options = options
+        self.titre = titre
+        self.menu_ouvert = False
+
+        # --- 1. LE BOUTON PRINCIPAL (Bleu comme sur l'image) ---
+        self.main_button = ctk.CTkButton(
+            self, 
+            text=self.titre, 
+            command=self.toggle_menu,
+            fg_color="#1f78b4",       # Bleu de l'image
+            hover_color="#145a8d",
+            height=50,
+            width=250,
+            corner_radius=8,
+            font=("Helvetica", 14)
+        )
+        self.main_button.pack(pady=0)
+
+        # --- 2. LA LISTE DÉROULANTE (Le cadre gris) ---
+        # On ne la pack pas tout de suite
+        self.dropdown_frame = ctk.CTkFrame(
+            self, 
+            fg_color="#2b2b2b",       # Gris foncé de l'image
+            corner_radius=12,
+            border_width=1,
+            border_color="#3d3d3d"
+        )
+        
+        # Création des boutons à l'intérieur du menu
+        for n in range(1,len(self.options)):
+
+            btn = ctk.CTkButton(
+                self.dropdown_frame,
+                text=self.options[n],
+                fg_color="#333333",   # Gris légèrement plus clair pour les cases
+                hover_color="#444444",
+                text_color="white",
+                height=30,
+                width=230,
+                corner_radius=6,
+                command=lambda i=n: self.fermer_apres_clic(i)
+            )
+            btn.pack(pady=2, padx=5)
+    def toggle_menu(self):
+        if self.menu_ouvert:
+            self.dropdown_frame.pack_forget()
+        else:
+            self.dropdown_frame.pack(pady=10)
+            self.dropdown_frame.lift() 
+        self.menu_ouvert = not self.menu_ouvert
+        self.lift() 
+    def fermer_apres_clic(self, indice):
+        selectionner_action(indice)
+        self.dropdown_frame.pack_forget()
+        self.menu_ouvert = False
+
 
 def choix_action_joueur():
-    global jeu
     
-    
-   
-    posX =50
-    j=1
-    p=450
-
-    for i in range(1, len(liste_action_possible)):
-     
+    menu_jeu = CustomMenu(jeu, "Choix d'action", liste_action_possible)
+    menu_jeu.place(relx=0.5, y =20, anchor="n")
+    boutton_fin =ctk.CTkButton(
+                jeu,
+                text="Fin du tour",
+                fg_color="blue",   # Gris légèrement plus clair pour les cases
+                hover_color="red",
+                text_color="white",
+                height=80,
+                width=100,
+                corner_radius=30,
+                command=lambda i=0: selectionner_action(i)
+                )
+    boutton_fin.place(x=300,y=550)
         
-        posY = p - ((i-j) ) * 50
-        if posY < 150  :
-            posX = 550 
-            p=550
-            j=i
-
-        
-      
-        btn = ctk.CTkButton(jeu, text=liste_action_possible[i], 
-                            command=lambda n=i: selectionner_action(n), 
-                            width=50, height=30, fg_color="blue")
-        btn.place(x=posX, y=posY)
-    btn = ctk.CTkButton(jeu, text=liste_action_possible[0], 
-                        command=lambda n=0: selectionner_action(n), 
-                        width=80, height=80, fg_color="blue",corner_radius = 90, hover_color='red')
-    btn.place(x=posX, y=posY)
-    
     
         
 def update_label_action():
