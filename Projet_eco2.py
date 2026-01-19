@@ -47,7 +47,9 @@ modificateur_actions_social = 0
 
 actions_interdites = []
 label_tour = None
+progress_tour = None
 label_action = None
+progress_action = None
 label_message = None
 double_plante = False
 indice_de_niveau=1
@@ -112,7 +114,7 @@ def affichage():
     '''
     permet la création de l'interface graphique avec tkinter 
     '''
-    global jeu, label_tour, label_action
+    global jeu, label_tour, label_action,progress_tour,progress_action,nb_tours_actuel,nb_tours,nb_action_actuel,nb_action
     button_journal = ctk.CTkButton(jeu, 
                                    text="", 
                                    command=affichage_journal_de_bord,
@@ -133,6 +135,16 @@ def affichage():
                               corner_radius=8,
                               width=120, height=40)
     label_tour.place(x=20, y=20)
+    progress_tour = ctk.CTkProgressBar(jeu, 
+                                orientation="horizontal",
+                                progress_color="#1EC5DF",
+                                fg_color="#333333",
+                                corner_radius=8,
+                                width=120, height=15) 
+    progress_tour.place(x=20, y=75)
+    progress_tour.set(nb_tours_actuel) 
+                              
+
     label_action = ctk.CTkLabel(jeu, 
                               text=f"Action : {nb_action_actuel} / {nb_action}", 
                               font=("Arial", 20, "bold"),
@@ -141,6 +153,14 @@ def affichage():
                               corner_radius=8,
                               width=120, height=40)
     label_action.place(x=550, y=20)
+    progress_action = ctk.CTkProgressBar(jeu, 
+                                orientation="horizontal",
+                                progress_color="#1EC5DF",
+                                fg_color="#333333",
+                                corner_radius=8,
+                                width=120, height=15) 
+    progress_action.place(x=550, y=75)
+    progress_action.set(1)
     choix_action_joueur()
 
 
@@ -691,10 +711,12 @@ def choix_action_joueur():
     
         
 def update_label_action():
+    global label_action, nb_action_actuel, nb_action, progress_action
     if label_action is not None:
         label_action.configure(
-            text=f"Action : {nb_action_actuel} / {nb_action}"
-        )    
+            text=f"Action : {nb_action_actuel} / {nb_action}")
+        progress_action.set((nb_action_actuel/nb_action))
+            
 
 
 
@@ -1146,7 +1168,7 @@ def ajouter_action() :
 
     
 def tour(): 
-    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur,indice_de_niveau
+    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant,progress_tour, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur,indice_de_niveau
     if nb_tours_actuel == 4 :
         indice_de_niveau=2
         nb_action +=3
@@ -1155,6 +1177,7 @@ def tour():
         nb_action +=3
     if label_tour is not None:  
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
+        progress_tour.set((nb_tours_actuel)/nb_tours)
 
     if nb_tours_actuel >= 1 and nb_tours_actuel <= 6:
         ajouter_action()
