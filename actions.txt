@@ -5,3 +5,31 @@
 [recolter],"Récolter une plante",(pos),4;
 [desherber],"Désherber",(pos),5;
 [soin],"Soigner une plante",(pos),6;
+
+
+
+
+Économique (1) - Spécialisé Jardin/Agricole
+
+[1],"Convertir l'exploitation en modèle de vente directe ",7;
+[1],"Investir dans la polyculture pour ne plus dépendre d'une seule récolte et stabiliser les revenus annuels.",8;
+
+Politique (0) 
+[0],"Siéger à la chambre d'agriculture pour influencer la répartition des aides locales.",9; 
+[0],"Négocier un contrat de partenariat exclusif avec la mairie pour l'entretien des espaces verts.",10;
+
+Sociologique (2) 
+[2],"Transformer une partie du jardin en espace pédagogique ou thérapeutique pour attirer un nouveau public.",11; 
+[2],"Lancer une campagne de communication sur les réseaux sociaux,12;
+
+Technologique (3)
+[3],"Investir dans de nouvelle technologie ",[3],13; 
+[3],"Mettre en place un laboratoire de culture in vitro pour cloner ses propres variétés résistantes.",14;
+
+Environnemental (4)
+[4],"Créer un réseau de mares et de haies brise-vent pour recréer un microclimat protecteur sur le terrain.",15; 
+[4],"Régénérer la structure du sol par l'apport massif de biomasse pour le rendre résistant au intemperie",16;
+
+Légal (5)
+[5],"Passer l'intégralité du domaine sous certification biologique officielle pour anticiper les interdictions de produits.",17;
+[5],"Rédiger des chartes de sécurité strictes pour permettre l'accueil du public en toute légalité.",18;
