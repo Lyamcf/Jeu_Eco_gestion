@@ -273,6 +273,7 @@ def afficher_message(texte, couleur):
             fg_color=couleur,
             corner_radius=0,
             font=("Arial", 15, "bold"),
+            wraplength=450,
             anchor="center"     
         )
         label_message.place(relx=0.5, y=120, anchor="center")
@@ -391,7 +392,7 @@ def recolter_fleur_continuer(nb) :
 
     else :
         mon_jardin.recolter((nb//3,(nb - 1) % 3))
-        affichage_ajout_plante = ctk.CTkLabel(jeu, text="✓ Plante récoltée", text_color="white", fg_color="green")
+        afficher_message("✓ Plante récoltée", "green")
         affichage_ajout_plante.place(x=300, y=100)
         jeu.after(1000, affichage_ajout_plante.destroy)
         afficher_jardin()
@@ -399,6 +400,35 @@ def recolter_fleur_continuer(nb) :
 
 def recolter_fleur() :
     choix_case(recolter_fleur_continuer)
+
+def engrais_continuer(nb):
+    global mon_jardin
+
+    nb -= 1
+    i, j = nb // 3, nb % 3
+    plante = mon_jardin.jardin[i][j]
+
+    if plante is None:
+        choix_case(engrais_continuer)
+        erreur = ctk.CTkLabel(Can_temp, text="Aucune plante ici", text_color="white", fg_color="red")
+        erreur.place(x=300, y=150)
+        jeu.after(1000, erreur.destroy)
+        return
+
+    if plante.engrais:
+        choix_case(engrais_continuer)
+        erreur = ctk.CTkLabel(Can_temp, text="Déjà fertilisée", text_color="white", fg_color="red")
+        erreur.place(x=300, y=150)
+        jeu.after(1000, erreur.destroy)
+        return
+
+    mon_jardin.engrais((i, j))
+    afficher_message("✓ Engrais appliqué", "green")
+    afficher_jardin()
+
+def engrais():
+    choix_case(engrais_continuer)
+
 
 # ======================
 # SYSTEME DE CHARGEMENT DES ACTIONS 
@@ -411,7 +441,7 @@ liste_action_possible = [
     'soin',  # 3
     'insecticide',  # 4
     'recolter',  # 5
-    'engrais',  # 6 (
+    'engrais',  # 6 
     "Convertir l'exploitation en modèle de vente directe ",  # 7
     "Investir dans la polyculture pour ne plus dépendre d'une seule récolte et stabiliser les revenus annuels.",  # 8
     "Siéger à la chambre d'agriculture pour influencer la répartition des aides locales.",  # 9
@@ -441,13 +471,12 @@ def realise_actions(nb):
         3 = soin d'une plante
         4 = insecticide (traiter les parasites)
         5 = recolter une plante
+        6 = engrais
     """
-    global mon_jardin,fleur_can
+    global mon_jardin,fleur_can, nb_action_actuel
     
     if nb == 0:  # fin
-        message_fin_tour = ctk.CTkLabel(jeu, text="✓ Fin de tour", text_color="white", fg_color="green")
-        message_fin_tour.place(x=300, y=100)
-        jeu.after(5000, message_fin_tour.destroy)
+        afficher_message("✓ Fin de tour", "green")
         fin_de_tour()
 
         
@@ -479,34 +508,59 @@ def realise_actions(nb):
             
         
     elif nb == 3:  # soin
-        print("Donner du soin à une plante")
-        # Soigner une plante abimée ou infectée
+        print("Donner du soin aux plantes")
+        plantes_soignées = 0
+
         for i in range(mon_jardin.taille):
             for j in range(mon_jardin.taille):
                 plante = mon_jardin.jardin[i][j]
-                if plante is not None and ( plante.qualité < 2):
-                    # Appeler la méthode soin() de la plante
+                if plante is not None and plante.qualité < 2:
                     plante.soin()
-                    afficher_message("Plante en position ({i}, {j}) soignée", "green")
-                    return
-        afficher_message("Aucune plante à soigner", "red")
+                    plantes_soignées += 1
+
+        if plantes_soignées == 1:
+            afficher_message("✓ 1 plante soignée", "green")
+        elif plantes_soignées > 1:
+            afficher_message(f"✓ {plantes_soignées} plantes soignées", "green")
+        else:
+            nb_action_actuel+=1
+            afficher_message("Aucune plante à soigner", "red")
+          
+
         
     elif nb == 4:  # insecticide
         print("Traiter les insectes")
-        # Traiter la première plante infectée
+        plantes_traitées = 0
+
         for i in range(mon_jardin.taille):
             for j in range(mon_jardin.taille):
                 plante = mon_jardin.jardin[i][j]
                 if plante is not None and plante.infecté:
                     plante.infecté = False
                     plante.qualité = max(0, plante.qualité - 1)
-                    afficher_message("Plante en ({i}, {j}) traitée", "green")
-                    return
-        afficher_message("Aucune plante infectée", "red")
+                    plantes_traitées += 1
+
+        if plantes_traitées == 1:
+            afficher_message("✓ 1 plante traitée", "green")
+        elif plantes_traitées > 1:
+            afficher_message(f"✓ {plantes_traitées} plantes traitées", "green")
+        else:
+            nb_action_actuel+=1
+            afficher_message("Aucune plante infectée", "red")
+
+
         
     elif nb == 5:  # recolter
         recolter_fleur()
         return
+
+    elif nb == 6:  # engrais
+        engrais()
+        return
+    
+    else:
+        afficher_message(liste_action_possible[nb], "green")
+
 
     # actualisation 
     afficher_jardin ()
@@ -518,7 +572,7 @@ def realise_actions(nb):
 
 def selectionner_action(numero):
     """Cette fonction est appelée quand on clique sur un bouton de choix"""
-    global  peut_faire_action,Action_joueur,nb_action_actuel
+    global  peut_faire_action, Action_joueur,nb_action_actuel
     if peut_faire_action :
         Action_joueur.append(numero)
         if numero !=0:
@@ -526,6 +580,7 @@ def selectionner_action(numero):
         update_label_action()
         realise_actions(numero)
         if nb_action_actuel <=0 :
+            peut_faire_action=False
             afficher_message("Tu ne peux plus faire d'action pour ce tour", "blue")
 
         

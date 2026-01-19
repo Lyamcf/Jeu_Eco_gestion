@@ -9,7 +9,7 @@ class Plante:
     def __init__(self, type_plante):
         self.type = type_plante
         self.niveau = 0
-        self.qualité = 2
+        self.qualité = 1
         self.infecté = False
         self.engrais = False
 
