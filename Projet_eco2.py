@@ -52,6 +52,7 @@ label_tour = None
 label_action = None
 label_message = None
 double_plante = False
+indice_de_niveau=1
 
 # ======================
 # AFFICHAGE 
@@ -829,17 +830,20 @@ def modifie_jauge(PESTEL, actions_joueur, actualités):
     PESTEL : list
         Les jauges mises à jour
     """
+    global indice_de_niveau
      # Vérifier pour chaque actualité si l'action demandée a été réalisée
     for indices_pestel, texte in actualités:
+        indices_pestel = indices_pestel[0]  
+        print(indices_pestel, texte)
         
         if indices_pestel in actions_joueur:
             # L'action demandée a été réalisée : augmenter les jauges
            
-            PESTEL[indices_pestel] = min(100, PESTEL[indices_pestel] + 10)
+            PESTEL[indices_pestel] = min(100, PESTEL[indices_pestel] + (7*indice_de_niveau))
             print(f"✓ Action correcte pour: {texte}")
         else:
             # L'action n'a pas été réalisée : diminuer les jauges
-            PESTEL[indices_pestel] = max(0, PESTEL[indices_pestel] - 15)
+            PESTEL[indices_pestel] = max(0, PESTEL[indices_pestel] - (10*indice_de_niveau))
             print(f"✗ Action manquante pour: {texte}")
     
     # Borne les valeurs entre 0 et 100
@@ -1132,14 +1136,19 @@ def faire_actions_joueur() :
     
     
 def tour(): 
-    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur
-    
+    global mon_jardin, journal, nb_tours_actuel, messages_pestel_tour_suivant, label_tour,nb_action_actuel, nb_action, label_action, Action_joueur,indice_de_niveau
+    if nb_tours_actuel == 4 :
+        indice_de_niveau=2
+        nb_action +=3
+    if nb_tours_actuel == 8 :
+        indice_de_niveau=3
+        nb_action +=3
     if label_tour is not None:
         label_tour.configure(text=f"Tour : {nb_tours_actuel + 1} / {nb_tours}")
     afficher_jardin()
-    print(f"\n=== TOUR {nb_tours_actuel} ===")
     
-    journal = choix_evenement_exterieur(3)
+    
+    journal = choix_evenement_exterieur(indice_de_niveau)
 
     if nb_tours_actuel > 0:
         if messages_pestel_tour_suivant:
@@ -1160,7 +1169,9 @@ def tour():
     faire_actions_joueur()
 
 def jouer():
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL
+    global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL,indice_de_niveau,nb_action
+    indice_de_niveau=1
+    nb_action=3
     nb_tours_actuel = 0 
     nb_tours = 12
     PESTEL = init_jauge()
