@@ -442,12 +442,10 @@ def realise_actions(nb):
         4 = insecticide (traiter les parasites)
         5 = recolter une plante
     """
-    global mon_jardin,fleur_can
+    global mon_jardin,fleur_can,nb_action_actuel
     
     if nb == 0:  # fin
-        message_fin_tour = ctk.CTkLabel(jeu, text="✓ Fin de tour", text_color="white", fg_color="green")
-        message_fin_tour.place(x=300, y=100)
-        jeu.after(5000, message_fin_tour.destroy)
+        afficher_message("Fin de Tour","Green")
         fin_de_tour()
 
         
@@ -476,7 +474,10 @@ def realise_actions(nb):
             message = "✓ "+str(plantes_arrosées)+" plante arrosées"
             afficher_message(message, "green")
         if plantes_arrosées == 0:
+            nb_action_actuel += 1
+            update_label_action()
             afficher_message("Aucune plante à arroser", "red")
+        return
             
         
     elif nb == 3:  # soin
@@ -504,8 +505,7 @@ def realise_actions(nb):
                     afficher_message("Plante en ({i}, {j}) traitée", "green")
                     return
         afficher_message("Aucune plante infectée", "red")
-        
-    elif nb == 5:  # recolter
+        d
         recolter_fleur()
         return
 
@@ -524,8 +524,7 @@ def selectionner_action(nb):
         Action_joueur.append(nb)
         if nb !=0:
             nb_action_actuel -=1
-        Action_joueur.append(nb)
-        nb_action_actuel -=1
+            Action_joueur.append(nb)
         update_label_action()
         realise_actions(nb)
         if nb_action_actuel <=0 :
