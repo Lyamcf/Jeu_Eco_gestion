@@ -565,6 +565,7 @@ def realise_actions(nb):
             afficher_message(f"✓ {plantes_soignées} plantes soignées", "green")
         else:
             nb_action_actuel+=1
+            update_label_action()
             afficher_message("Aucune plante à soigner", "red")
           
 
@@ -587,6 +588,7 @@ def realise_actions(nb):
             afficher_message(f"✓ {plantes_traitées} plantes traitées", "green")
         else:
             nb_action_actuel+=1
+            update_label_action()
             afficher_message("Aucune plante infectée", "red")
 
 
@@ -631,6 +633,7 @@ def selectionner_action(nb):
 
 def choix_action_joueur():
     global jeu
+    update_label_action()
    
     posX =50
     j=1
@@ -988,7 +991,7 @@ def arrivee_insectes():
     Effet mécanique appliqué au début du tour suivant.
     """
     global mon_jardin, nombre_insectes
-
+    nombre_insectes = 2
     plantes_saines = []
 
     # Récupérer toutes les plantes non infectées
