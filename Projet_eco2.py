@@ -67,7 +67,6 @@ Mafenetre.title("Le Jardin")
 Mafenetre.configure(bg="Dark")
 
 
-
 ### importation des images ###
 
 
@@ -436,7 +435,7 @@ def recolter_fleur_continuer(nb) :
             double_plante = False
             mon_jardin.recolter((nb//3,(nb - 1) % 3))
             afficher_message("✓ Plante récoltée, et doublé", "green")
-            mon_jardin.recolte.append( mon_jardin.recolte[-1])
+            mon_jardin.recoltes.append( mon_jardin.recoltes[-1])
             afficher_jardin()
         else :
 
@@ -1164,10 +1163,9 @@ def fin_de_tour():
     consequence_evenement(PESTEL)
     nb_tours_actuel += 1 
     afficher_jardin()
-    if nb_tours_actuel < nb_tours:
-        tour()
 
-    else:
+    if nb_tours_actuel == nb_tours:
+        print("Fin du jeu")
         recoltes = mon_jardin.recoltes 
         nombre = len(recoltes)
 
@@ -1188,7 +1186,17 @@ def fin_de_tour():
             pourcentage_variete = 0
                 
         # On envoie maintenant 'pourcentage_variete' à la fonction
-        afficher_page_fin(Mafenetre, PESTEL, nombre, moyenne_qualite, pourcentage_variete, relancer_tout_le_projet, Mafenetre.destroy)
+        afficher_page_fin(
+            Mafenetre,
+            PESTEL,
+            nombre,
+            moyenne_qualite,
+            pourcentage_variete,
+            relancer_tout_le_projet,
+            quitter_tout_le_projet
+        )
+        return
+    tour()
 
 
 def faire_actions_joueur() :
@@ -1251,6 +1259,7 @@ def tour():
     
     faire_actions_joueur()
 
+
 def jouer():
     # On déclare 'jeu' en global pour que 'affichage()' puisse le voir
     global mon_jardin, journal, nb_tours, nb_tours_actuel, PESTEL, indice_de_niveau, nb_action, jeu
@@ -1273,6 +1282,9 @@ def jouer():
 
 def relancer_tout_le_projet():
     afficher_page_accueil(Mafenetre, jouer)
+
+def quitter_tout_le_projet():
+    Mafenetre.destroy()
 
 # ======================
 # LANCEMENT
