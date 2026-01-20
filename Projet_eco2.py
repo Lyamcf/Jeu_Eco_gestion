@@ -1,6 +1,7 @@
 from random import*
 from PIL import Image, ImageTk
 from accueil import afficher_page_accueil
+from fin import afficher_page_fin
 import classe as cl
 import customtkinter as ctk
 
@@ -155,7 +156,7 @@ def affichage():
                                 corner_radius=8,
                                 width=120, height=15) 
     progress_tour.place(x=20, y=75)
-    progress_tour.set(nb_tours_actuel) 
+    progress_tour.set(nb_tours_actuel / nb_tours)
                               
 
     label_action = ctk.CTkLabel(jeu, 
@@ -1151,7 +1152,6 @@ def lever_legal():
 
 def fin_de_tour():
     global mon_jardin, journal, nb_tours, nb_tours_actuel, nb_action_actuel, PESTEL, peut_faire_action,menu_jeu
-    menu_jeu.destroy()
     peut_faire_action = False
 
     actus_pour_calcul = [info for info in journal if len(info) == 2 and info[0]]
@@ -1165,9 +1165,28 @@ def fin_de_tour():
         tour()
 
     else:
-        fin_overlay = ctk.CTkFrame(jeu, fg_color="black", width=400, height=200)
-        fin_overlay.place(relx=0.5, rely=0.5, anchor="center")
-        ctk.CTkLabel(fin_overlay, text="FIN DE LA PARTIE", font=Titre, text_color="white").pack(expand=True)
+        recoltes = mon_jardin.recoltes 
+        nombre = len(recoltes)
+
+        if nombre > 0:
+            # 1. Calcul Qualité
+            somme_qualite = sum([p['qualite'] for p in recoltes])
+            moyenne_qualite = int((somme_qualite / (nombre * 3)) * 100)
+            if moyenne_qualite > 100: moyenne_qualite = 100
+
+            # 2. Calcul Variété
+            # On récupère les types uniques récoltés
+            types_recoltes = set([p['type'] for p in recoltes])
+            # On compare au nombre total de types possibles (9 dans ton code)
+            nb_total_especes = len(type_plante) 
+            pourcentage_variete = int((len(types_recoltes) / nb_total_especes) * 100)
+        else:
+            moyenne_qualite = 0
+            pourcentage_variete = 0
+                
+        # On envoie maintenant 'pourcentage_variete' à la fonction
+        afficher_page_fin(Mafenetre, PESTEL, nombre, moyenne_qualite, pourcentage_variete, relancer_tout_le_projet, Mafenetre.destroy)
+
 
 def faire_actions_joueur() :
     global nb_action_actuel,Action_joueur,liste_action_possible,peut_faire_action
@@ -1230,35 +1249,27 @@ def tour():
     faire_actions_joueur()
 
 def jouer():
-    global mon_jardin,journal,nb_tours,nb_tours_actuel,PESTEL,indice_de_niveau,nb_action
-    indice_de_niveau=1
-    nb_action=3
+    # On déclare 'jeu' en global pour que 'affichage()' puisse le voir
+    global mon_jardin, journal, nb_tours, nb_tours_actuel, PESTEL, indice_de_niveau, nb_action, jeu
+
+    # 3. Réinitialisation des données
+    indice_de_niveau = 1
+    nb_action = 3
     nb_tours_actuel = 0 
     nb_tours = 12
     PESTEL = init_jauge()
-
     mon_jardin = cl.Jardin(3)
-
+    
     p1 = cl.Plante("tomate")
-
     mon_jardin.ajout_Plante(p1, (0, 0))
 
-    affichage()
-        
-    
+    # 4. Lancement de l'interface
+    affichage() 
     tour()
 
- 
-        
-        
 
-       
-
-
-
-
-    
-
+def relancer_tout_le_projet():
+    afficher_page_accueil(Mafenetre, jouer)
 
 # ======================
 # LANCEMENT
