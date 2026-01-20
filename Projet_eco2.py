@@ -91,6 +91,7 @@ Titre = ctk.CTkFont(family="Arial", size=30, weight="bold")
 texte = ctk.CTkFont(family="Times New Roman", size=20, weight="normal")
 
 def afficher_jardin ():
+    import os
     global jeu,mon_jardin 
     affichage_création_jardin()
     ligne = 0
@@ -99,8 +100,20 @@ def afficher_jardin ():
         colonne =0
         for el in elt :
             if el != None :
+                # Déterminer le chemin selon si la plante est infectée
+                if hasattr(el, 'infecté') and el.infecté:
+                    base_chemin = "asset/fleur/infecté/"+str(el.type)+str(el.niveau)
+                else:
+                    base_chemin = "asset/fleur/"+str(el.type)+str(el.niveau)
                 
-                chemin = "asset/fleur/"+str(el.type)+str(el.niveau)+".png"
+                # Chercher d'abord .png, puis .jpg
+                if os.path.exists(base_chemin + ".png"):
+                    chemin = base_chemin + ".png"
+                elif os.path.exists(base_chemin + ".jpg"):
+                    chemin = base_chemin + ".jpg"
+                else:
+                    chemin = base_chemin + ".png"  # Par défaut, sinon erreur
+                
                 image_plante = ctk.CTkImage(light_image=Image.open(chemin),
                                     dark_image=Image.open(chemin),
                                     size=(80, 80))
@@ -951,7 +964,7 @@ def politique_positif_plante_gratuite():
     for i in range(mon_jardin.taille):
         for j in range(mon_jardin.taille):
             if mon_jardin.jardin[i][j] is None:
-                nouvelle_plante = cl.Plante("romarin") 
+                nouvelle_plante = cl.Plante("romarin", injectee=True) 
                 mon_jardin.ajout_Plante(nouvelle_plante, (i, j))
                 
                 afficher_message("Une plante gratuite a été plantée en ({i}, {j})", "green")

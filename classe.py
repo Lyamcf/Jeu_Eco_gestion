@@ -6,12 +6,13 @@ class Plante:
     Une plante peut être mise dans le jardin. 
     Elle a un niveau (maturité 0 à 3) et une qualité (0 à 3).
     '''
-    def __init__(self, type_plante):
+    def __init__(self, type_plante, injectee=False):
         self.type = type_plante
         self.niveau = 0
         self.qualité = 1
         self.infecté = False
         self.engrais = False
+        self.injectee = injectee
 
     def __str__(self):
         return f"Plante(type={self.type}, niveau={self.niveau}, qualite={self.qualité}, infecte={self.infecté})"
